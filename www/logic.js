@@ -7,14 +7,14 @@
   const ymAdd = (ym, k) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + k, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
   const monthName = ym => new Date(+ym.slice(0, 4), +ym.slice(5) - 1, 1).toLocaleDateString('de-DE', { month: 'long' });
   const monthLabel = ym => new Date(+ym.slice(0, 4), +ym.slice(5) - 1, 1).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
-  const fmt = n => Math.round(Math.abs(n)).toLocaleString('de-DE') + ' €';
+  const fmt = n => Math.round(Math.abs(n)).toLocaleString('de-DE') + '\u00a0€';
   const fmt2 = n => n.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
 
   const KINDS = {
-    must:  { label: 'Muss',       icon: '🔒', color: '#3b82f6', hint: 'Unvermeidbar: Miete, Strom, Versicherung' },
-    lever: { label: 'Hebel',      icon: '🎚️', color: '#f59e0b', hint: 'Hier hast du Spielraum: Abos, Essen gehen, Marke oder Anbieter' },
-    habit: { label: 'Gewohnheit', icon: '🔁', color: '#a855f7', hint: 'Angewohnheit: Kaffee unterwegs, Lieferdienst, Kiosk' },
-    save:  { label: 'Sparen',     icon: '🐷', color: '#22c55e', hint: 'Rücklagen und Sparen (zählt nicht als Konsum)' }
+    must:  { label: 'Muss',       icon: '🔒', color: '#5b7db1', hint: 'Unvermeidbar: Miete, Strom, Versicherung' },
+    lever: { label: 'Hebel',      icon: '🎚️', color: '#c9953a', hint: 'Hier hast du Spielraum: Abos, Essen gehen, Marke oder Anbieter' },
+    habit: { label: 'Gewohnheit', icon: '🔁', color: '#8e6bb5', hint: 'Angewohnheit: Kaffee unterwegs, Lieferdienst, Kiosk' },
+    save:  { label: 'Sparen',     icon: '🐷', color: '#4f9d7e', hint: 'Rücklagen und Sparen (zählt nicht als Konsum)' }
   };
   const DEFAULT_CAT_KIND = { Miete: 'must', Lebensmittel: 'must', Mobilität: 'must', Freizeit: 'lever', Versicherung: 'must', Abos: 'lever', Gesundheit: 'must', Sparen: 'save' };
 
@@ -74,17 +74,17 @@
     const cmp = compareMonths(db, ym), out = [], pm = monthName(cmp.prevYm), cm = monthName(ym);
     if (!cmp.hasPrev) return out;
     const dTot = cmp.cur.spend - cmp.prev.spend;
-    if (Math.abs(dTot) >= 1) out.push({ tone: dTot > 0 ? 'bad' : 'good', icon: dTot > 0 ? '📈' : '📉', text: `Ausgaben insgesamt: ${fmt(dTot)} ${dTot > 0 ? 'mehr' : 'weniger'} als im ${pm}${cmp.prev.spend > 0 ? ' (' + (dTot > 0 ? '+' : '−') + Math.round(Math.abs(dTot) / cmp.prev.spend * 100) + ' %)' : ''}.` });
+    if (Math.abs(dTot) >= 1) out.push({ tone: dTot > 0 ? 'bad' : 'good', icon: dTot > 0 ? '📈' : '📉', text: `Ausgaben insgesamt: ${fmt(dTot)} ${dTot > 0 ? 'mehr' : 'weniger'} als im ${pm}${cmp.prev.spend > 0 ? ' (' + (dTot > 0 ? '+' : '−') + Math.round(Math.abs(dTot) / cmp.prev.spend * 100) + '\u00a0%)' : ''}.` });
     const sig = cmp.rows.filter(r => Math.abs(r.delta) >= 20 && r.prev > 0 && r.cur > 0);
     const up = sig.filter(r => r.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 3);
     const down = sig.filter(r => r.delta < 0).sort((a, b) => a.delta - b.delta).slice(0, 2);
-    for (const r of up) out.push({ tone: 'bad', icon: '⬆️', cat: r.cat, text: `${r.cat}: ${fmt(r.delta)} mehr als im ${pm} (+${Math.round(r.pct * 100)} %).` });
-    for (const r of down) out.push({ tone: 'good', icon: '⬇️', cat: r.cat, text: `${r.cat}: ${fmt(r.delta)} weniger als im ${pm} (−${Math.round(-r.pct * 100)} %).` });
+    for (const r of up) out.push({ tone: 'bad', icon: '⬆️', cat: r.cat, text: `${r.cat}: ${fmt(r.delta)} mehr als im ${pm} (+${Math.round(r.pct * 100)}\u00a0%).` });
+    for (const r of down) out.push({ tone: 'good', icon: '⬇️', cat: r.cat, text: `${r.cat}: ${fmt(r.delta)} weniger als im ${pm} (−${Math.round(-r.pct * 100)}\u00a0%).` });
     for (const r of cmp.rows.filter(r => r.prev === 0 && r.cur >= 20)) out.push({ tone: 'neutral', icon: '🆕', cat: r.cat, text: `Neu im ${cm}: ${r.cat} (${fmt(r.cur)}).` });
     for (const r of cmp.rows.filter(r => r.cur === 0 && r.prev >= 20)) out.push({ tone: 'good', icon: '✅', cat: r.cat, text: `${r.cat}: im ${cm} nichts ausgegeben (${pm}: ${fmt(r.prev)}).` });
     const A = up[0], B = down[0];
     if (A && B && Math.abs(A.delta) >= 30 && Math.abs(B.delta) >= 30) { const ratio = A.delta / -B.delta; if (ratio >= 0.6 && ratio <= 1.67) out.push({ tone: 'neutral', icon: '🔀', text: `${B.cat} (−${fmt(B.delta)}) und ${A.cat} (+${fmt(A.delta)}) gleichen sich fast aus.` }); }
-    for (const r of cmp.rows.filter(r => r.avg > 0 && r.deltaAvg >= 30 && r.pctAvg >= 0.3).slice(0, 2)) out.push({ tone: 'bad', icon: '⚠️', cat: r.cat, text: `${r.cat} liegt ${Math.round(r.pctAvg * 100)} % über deinem Schnitt der letzten Monate (Ø ${fmt(r.avg)}).` });
+    for (const r of cmp.rows.filter(r => r.avg > 0 && r.deltaAvg >= 30 && r.pctAvg >= 0.3).slice(0, 2)) out.push({ tone: 'bad', icon: '⚠️', cat: r.cat, text: `${r.cat} liegt ${Math.round(r.pctAvg * 100)}\u00a0% über deinem Schnitt der letzten Monate (Ø ${fmt(r.avg)}).` });
     return out.slice(0, 8);
   }
 

@@ -27,7 +27,7 @@ t('Vergleich: Lebensmittel 200 € mehr als im Oktober', () => {
   assert.equal(c.rows[0].cat, 'Lebensmittel'); assert.equal(c.hasPrev, true);
 });
 t('Hinweise in Klartext', () => {
-  const txt = L.insights(db, '2026-11').map(x => x.text);
+  const txt = L.insights(db, '2026-11').map(x => x.text.replace(/\u00a0/g, ' '));
   assert.ok(txt.some(x => /^Lebensmittel: 200 € mehr als im Oktober \(\+67 %\)\.$/.test(x)), txt.join(' | '));
   assert.ok(txt.some(x => /^Freizeit: im November nichts ausgegeben \(Oktober: 60 €\)\.$/.test(x)), txt.join(' | '));
   assert.ok(txt.some(x => /^Ausgaben insgesamt: .* mehr als im Oktober/.test(x)));
