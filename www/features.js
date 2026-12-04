@@ -50,12 +50,12 @@ function showKindStep() {
 function openKindFlow() {
   const q = L.unclassified(db, ymOf(cur), 6);
   if (!q.length) { alert('Alles eingeordnet 🎉'); return; }
-  KF = { queue: q.map(g => ({ key: g.key, title: g.title, sub: L.fmt(g.total) + ' in 6 Monaten · ' + g.count + '× · ' + g.cat })), i: 0 };
+  KF = { queue: q.map(g => ({ key: g.key, title: L.prettyTitle(g.title), sub: L.fmt(g.total) + ' in 6 Monaten · ' + g.count + '× · ' + g.cat })), i: 0 };
   showKindStep(); $('#kindDlg').showModal();
 }
 function openKindSheet(e) {
   const k = L.kindOf(db, e), key = L.titleKey(e.title);
-  KF = { single: e, queue: [{ key, title: e.title, sub: eur(e.amount) + ' · ' + e.cat + (k ? ' · aktuell: ' + L.KINDS[k].label : '') }], i: 0 };
+  KF = { single: e, queue: [{ key, title: L.prettyTitle(e.title), sub: eur(e.amount) + ' · ' + e.cat + (k ? ' · aktuell: ' + L.KINDS[k].label : '') }], i: 0 };
   $('#kindRemember').checked = true; $('#kindRememberLabel').textContent = 'Für alle ähnlichen „' + capKey(e.title) + '“ merken';
   showKindStep(); $('#kindDlg').showModal();
 }
@@ -230,7 +230,7 @@ function renderReview() {
   // Ranking
   const R = L.ranking(db, ym, { by: UI.rankBy, months: UI.rankMonths, kind: UI.rankKind }), top = R.rows.length ? R.rows[0].amount : 1;
   const rk = r => h('li', { class: 'rk' }, h('span', { class: 'rn' }, r.rank),
-    h('div', { class: 't' }, h('div', {}, r.label), h('small', {}, r.kind ? h('span', { class: 'kdot', title: L.KINDS[r.kind].label, style: `background:${L.KINDS[r.kind].color};margin-right:6px` }) : null, (r.count > 1 ? r.count + '× · ' : '') + (r.cat || '') + (r.date ? ' · ' + new Date(r.date).toLocaleDateString('de-DE') : ''))),
+    h('div', { class: 't' }, h('div', {}, UI.rankBy === 'cat' ? r.label : L.prettyTitle(r.label)), h('small', {}, r.kind ? h('span', { class: 'kdot', title: L.KINDS[r.kind].label, style: `background:${L.KINDS[r.kind].color};margin-right:6px` }) : null, (r.count > 1 ? r.count + '× · ' : '') + (r.cat || '') + (r.date ? ' · ' + new Date(r.date).toLocaleDateString('de-DE') : ''))),
     h('div', { class: 'rr' }, h('b', {}, eur(r.amount)), h('small', {}, Math.round(r.share * 100) + '\u00a0%')),
     h('div', { class: 'rbar' }, h('i', { style: `width:${r.amount / top * 100}%;background:${catOf('out', r.cat).color}` })));
   body.append(card('Ranking: Wofür geht das Geld drauf?',
@@ -258,30 +258,34 @@ function renderReview() {
     const inp = h('input', { placeholder: 'z. B. 3.000 € für den Urlaub im Juni', maxlength: 80, 'aria-label': 'Ziel' });
     body.append(card('Dein Ziel', h('p', { class: 'hint' }, 'Wofür sparst du? Damit kann ich dich bei Gewohnheiten fragen, ob sie noch dazu passen.'), inp, h('button', { class: 'ok', onclick: () => { if (inp.value.trim()) { db.goal.text = inp.value.trim(); save(); render(); } } }, 'Ziel speichern')));
   } else {
-    const due = L.habitsDue(db, ym), groups = L.habitGroups(db, ym), decided = groups.filter(g => g.decision && !due.includes(g));
+    const due = L.habitsDue(db, ym), groups = L.habitGroups(db, ym), decided = groups.filter(g => g.decision && g.decision.answer !== 'later' && !due.includes(g));
     const kids = [];
     if (due.length) due.forEach(g => kids.push(habitQuestion(g, goal)));
     else if (!groups.length) kids.push(h('p', { class: 'hint' }, 'Noch keine Gewohnheiten. Markiere Posten wie Kaffee unterwegs oder Lieferdienst als „🔁 Gewohnheit“, dann frage ich dich hier, ob sie noch zu deinem Ziel passen.'));
-    else kids.push(h('p', { class: 'hint' }, 'Alle Gewohnheiten sind bewertet. Ich frage in 3 Monaten noch einmal nach.'));
+    else kids.push(h('p', { class: 'hint' }, 'Aktuell gibt es nichts zu prüfen. Ich frage nur nach Gewohnheiten, die du regelmäßig und mit spürbarem Betrag hast, und melde mich in 3 Monaten wieder.'));
     decided.slice(0, 4).forEach(g => kids.push(habitProgress(g)));
     const saving = L.habitSavings(db, ym);
     if (saving > 0) kids.push(h('p', { class: 'tip' }, 'Durch deine Entscheidungen sparst du rund ', h('b', {}, eur(saving)), ' im Monat.'));
-    body.append(card('Gewohnheiten-Check', h('p', { class: 'goal' }, goal), ...kids));
+    body.append(card('Gewohnheiten prüfen', h('p', { class: 'goal' }, 'Dein Ziel: ' + goal), ...kids));
   }
 }
 function habitQuestion(g, goal) {
   const ans = (answer, target) => () => { db.habits[g.key] = { answer, date: new Date().toISOString().slice(0, 10), base: g.avg, title: g.title, ...(target != null ? { target } : {}) }; save(); render(); };
-  return h('div', { class: 'hq' }, h('p', {}, 'Passt ', h('b', {}, g.title), ' (Ø ' + eur(g.avg) + ' im Monat, ' + g.count + '× in 3 Monaten) noch zu deinem Ziel „' + goal + '“?'),
-    h('div', { class: 'hbtn' }, h('button', { class: 'ghost', onclick: ans('keep') }, 'Passt'),
-      h('button', { class: 'ghost', onclick: () => { const v = prompt('Wie viel pro Monat wäre für „' + g.title + '“ okay? (in €)', String(Math.round(g.avg / 2))); if (v == null) return; const t = parseFloat(String(v).replace(',', '.')); if (t >= 0) ans('reduce', t)(); } }, 'Reduzieren'),
-      h('button', { class: 'ghost', onclick: ans('cut') }, 'Streichen')));
+  const reduce = () => { const v = prompt('Wie viel pro Monat wäre für „' + g.name + '“ okay? (in €)', String(Math.round(g.avg / 2))); if (v == null) return; const t = parseFloat(String(v).replace(',', '.')); if (t >= 0) ans('reduce', t)(); };
+  const other = () => { const e = db.entries.filter(x => x.type === 'out' && (L.titleKey(x.title) || x.title.toLowerCase()) === g.key).sort((a, b) => b.date.localeCompare(a.date))[0]; if (e) openKindSheet(e); };
+  return h('div', { class: 'hq' },
+    h('div', { class: 'hqt' }, h('b', {}, g.name), h('small', {}, 'Ø ' + eur(g.avg) + ' im Monat · ' + g.count + '× in 3 Monaten')),
+    h('p', {}, 'Hilft dir das bei deinem Ziel?'),
+    h('div', { class: 'hbtn' }, h('button', { class: 'ghost', onclick: ans('keep') }, 'Behalten'), h('button', { class: 'ghost', onclick: reduce }, 'Reduzieren'), h('button', { class: 'ghost', onclick: ans('cut') }, 'Streichen')),
+    h('div', { class: 'hlinks' }, h('button', { onclick: other }, 'Keine Gewohnheit'), h('button', { onclick: ans('later') }, 'Später fragen')));
 }
 function habitProgress(g) {
+  if (g.decision.answer === 'later') return null;
   const d = g.decision, txt = d.answer === 'keep' ? 'bleibt' : d.answer === 'cut' ? 'gestrichen' : 'reduziert auf ' + eur(d.target != null ? d.target : d.base / 2);
   const goalAmt = d.answer === 'cut' ? 0 : d.answer === 'reduce' ? (d.target != null ? d.target : d.base / 2) : d.base;
   const thisMonth = L.ranking(db, ymOf(cur), { by: 'payee', months: 1 }).rows.find(r => L.titleKey(r.label) === g.key);
   const spent = thisMonth ? thisMonth.amount : 0, ok = d.answer === 'keep' || spent <= goalAmt + 0.5;
-  return h('div', { class: 'hp' }, h('span', { class: 'kdot', style: 'background:' + (ok ? 'var(--in)' : 'var(--warn)') }), h('div', {}, h('b', {}, g.title + ' – ' + txt), h('small', {}, 'Dieser Monat: ' + eur(spent) + (d.answer === 'keep' ? '' : ' · Ziel: ' + eur(goalAmt)) + ' · vorher Ø ' + eur(d.base))));
+  return h('div', { class: 'hp' }, h('span', { class: 'kdot', style: 'background:' + (ok ? 'var(--in)' : 'var(--warn)') }), h('div', {}, h('b', {}, g.name + ' – ' + txt), h('small', {}, 'Dieser Monat: ' + eur(spent) + (d.answer === 'keep' ? '' : ' · Ziel: ' + eur(goalAmt)) + ' · vorher Ø ' + eur(d.base))));
 }
 
 /* ------------------------------------------------------------------ Mehr, Ziel */
@@ -295,8 +299,8 @@ function renderGoal() {
   const groups = L.habitGroups(db, ymOf(cur), 6);
   if (!groups.length) gl.append(h('p', { class: 'hint' }, 'Noch keine Gewohnheiten markiert.'));
   for (const g of groups) {
-    const d = g.decision, txt = !d ? 'noch offen' : d.answer === 'keep' ? 'passt' : d.answer === 'cut' ? 'gestrichen' : 'reduziert auf ' + eur(d.target != null ? d.target : d.base / 2);
-    gl.append(h('li', {}, h('span', { class: 'kdot', style: 'background:#8e6bb5' }), h('div', { class: 't' }, h('div', {}, g.title), h('small', {}, 'Ø ' + eur(g.avg) + '/Monat · ' + txt)), d ? h('button', { onclick: () => { delete db.habits[g.key]; save(); render(); } }, '↺') : null));
+    const d = g.decision, txt = !d ? 'noch offen' : d.answer === 'later' ? 'später' : d.answer === 'keep' ? 'bleibt' : d.answer === 'cut' ? 'gestrichen' : 'reduziert auf ' + eur(d.target != null ? d.target : d.base / 2);
+    gl.append(h('li', {}, h('span', { class: 'kdot', style: 'background:#8e6bb5' }), h('div', { class: 't' }, h('div', {}, g.name), h('small', {}, 'Ø ' + eur(g.avg) + '/Monat · ' + txt)), d ? h('button', { onclick: () => { delete db.habits[g.key]; save(); render(); } }, '↺') : null));
   }
   const rl = $('#ruleList'); rl.innerHTML = '';
   const entries = Object.entries(db.rules || {}).sort((a, b) => a[0].localeCompare(b[0]));
