@@ -1,5 +1,5 @@
 const C = 'budget-v4';
-const FILES = ['./', './index.html', './manifest.json', './icon.svg'];
+const FILES = ['./', './index.html', './logic.js', './features.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
