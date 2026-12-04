@@ -4,7 +4,8 @@
   "private": true,
   "description": "Haushaltsbuch: monatliche Einnahmen und Ausgaben (Android-App und PWA)",
   "scripts": {
-    "sync": "cap sync android"
+    "sync": "cap sync android",
+    "test": "node test/logic.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",

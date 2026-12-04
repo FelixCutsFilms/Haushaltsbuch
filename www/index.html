@@ -12,7 +12,7 @@
 :root{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--mute:#94a3b8;--in:#22c55e;--out:#ef4444;--acc:#3b82f6;--line:#334155}
 @media (prefers-color-scheme:light){:root{--bg:#f1f5f9;--card:#fff;--text:#0f172a;--mute:#64748b;--line:#e2e8f0}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 110px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 140px}
 .wrap{max-width:560px;margin:0 auto}
 button{font:inherit;color:inherit}
 .nav{display:flex;gap:6px;margin-bottom:14px;background:var(--card);padding:4px;border-radius:12px}
@@ -55,7 +55,7 @@ li .t{flex:1;min-width:0}li .t div{white-space:nowrap;overflow:hidden;text-overf
 li .t small{color:var(--mute);display:block}
 li button{background:none;border:0;color:var(--mute);font-size:18px;padding:6px}
 .empty{text-align:center;color:var(--mute);padding:26px 0}
-.fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:32px;box-shadow:0 4px 14px #0006}
+.fab{position:fixed;right:20px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:32px;box-shadow:0 4px 14px #0006}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--text);width:min(92vw,420px);padding:18px}
 dialog::backdrop{background:#0009}
 form{display:grid;gap:10px}
@@ -89,29 +89,78 @@ input[type=checkbox]{width:auto}
 .improw input,.improw select{padding:9px;font-size:15px}
 .improw .chk b{margin-left:auto}
 .improw .dupl{color:#f59e0b;font-size:12px}
+
+/* Untere Tab-Leiste */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--mute);font-size:11px;border-radius:12px}
+.tabbar .ti{font-size:21px;line-height:1}.tabbar button.on{color:var(--acc);font-weight:600}
+.ptitle{font-size:22px;margin:4px 0 14px}
+.back{background:none;border:0;color:var(--acc);font-size:15px;padding:6px 0;margin-bottom:6px}
+.linkrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:0;border-radius:14px;padding:14px;margin-bottom:10px;color:var(--text)}
+.linkrow .li{font-size:22px}.linkrow .lt{flex:1;min-width:0}.linkrow .lt b{display:block}.linkrow .lt small{color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.linkrow .ch{color:var(--mute);font-size:20px}
+.hero .big{font-size:34px;font-weight:700;margin:2px 0}.hero .sub{margin-bottom:10px}.hero>small{color:var(--mute)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.stat small{display:block;color:var(--mute);font-size:12px}.stat b{font-size:17px}.warn{color:#f59e0b}
+.stack{display:flex;height:12px;border-radius:7px;overflow:hidden;background:var(--line);gap:2px}.stack i{display:block;min-width:3px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.up{background:#ef444426;color:#ef4444}.pill.down{background:#22c55e26;color:#16a34a}.pill.flat{background:var(--line);color:var(--mute)}.pill em{font-style:normal;font-weight:400;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:6px 12px;font-size:13px}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.card button.ok,.sheet button.ok,button.ok.big{border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}button.ok.big{padding:12px 18px;border-radius:12px;font-size:16px}
+.ghost{border:1px solid var(--line);background:none;color:var(--text);border-radius:10px;padding:9px 12px;font-size:14px}
+.empty-card{text-align:center;padding:26px 18px}.empty-card .ei{font-size:38px;margin-bottom:6px}.empty-card b{display:block;margin-bottom:6px}
+.banner{display:flex;align-items:center;gap:12px;border:1px solid var(--acc);padding:12px 14px;margin-bottom:10px}.banner .bt b{font-size:15px}.banner .bt small{font-size:13px}.banner button.ok{white-space:nowrap}
+.card ul b,.card li b{font-size:16px}.banner .bi{font-size:26px}.banner .bt{flex:1;min-width:0}.banner .bt b{display:block}.banner .bt small{color:var(--mute);display:block}
+.card ul li{background:none;border-radius:0;padding:10px 0;margin:0;border-bottom:1px solid var(--line)}.card ul li:last-child{border-bottom:0}
+.status{font-size:12px;white-space:nowrap}.status.done{color:var(--in)}.status.part{color:#f59e0b}.status.none{color:var(--mute)}
+.card li.topf{display:block}.tl{display:flex;align-items:center;gap:10px}.tl .t{flex:1;min-width:0}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;border-radius:5px}
+.s-ok{color:var(--in)}.s-warn{color:#f59e0b}.s-over{color:var(--out)}.bar.s-ok i{background:var(--in)}.bar.s-warn i{background:#f59e0b}.bar.s-over i{background:var(--out)}
+details.card summary,.card details summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0}
+.ins li{align-items:flex-start;gap:10px}.ins .ii{font-size:18px;line-height:1.3}
+.cmp .t{flex:1;min-width:0}.cmp .t small{color:var(--mute)}.cmp .cr{text-align:right;display:grid;gap:3px;justify-items:end}
+.spark{display:flex;align-items:flex-end;gap:2px;height:28px;width:46px;flex:none}.spark i{display:block;flex:1;background:var(--line);border-radius:2px}.spark i.last{background:var(--acc)}
+.card li.rk{display:grid;grid-template-columns:26px 1fr auto auto;gap:4px 10px;align-items:center}.rk .rn{font-weight:700;color:var(--mute);text-align:center}.rk .t{min-width:0}.rk .t small{color:var(--mute)}
+.rk .rbar{grid-column:2/-1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.rk .rbar i{display:block;height:100%;border-radius:3px}
+.rr{text-align:right}.rr small{display:block;color:var(--mute);font-size:12px}
+.kdot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.kl li{display:flex;align-items:center;gap:8px}.kl .kn{flex:1}.kl small{color:var(--mute);width:34px;text-align:right}
+.tip{background:#f59e0b1f;border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:14px}
+.goal{font-weight:600;margin:0 0 8px}
+.hq{padding:10px 0;border-top:1px solid var(--line)}.hq p{margin:0 0 8px}.hbtn{display:flex;gap:8px;flex-wrap:wrap}.hbtn .ghost{flex:1;min-width:90px}
+.hp{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.hp small{display:block;color:var(--mute)}
+.kchip{width:30px;height:30px;border-radius:50%;border:1px solid;display:inline-flex;align-items:center;justify-content:center;font-size:14px;padding:0!important;flex:none}.kchip.none{border-style:dashed;color:var(--mute)!important;background:none;border-color:var(--mute)}
+li .kchip{margin:0 -2px}
+dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:20px 20px 0 0;max-height:92vh;overflow:auto;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+.srow{padding:10px 0;border-bottom:1px solid var(--line)}.shead{display:flex;align-items:center;gap:10px}.shead b{flex:1;min-width:0}.shead input{width:108px;text-align:right}.shead .ic{width:32px;height:32px;font-size:16px;display:flex;align-items:center;justify-content:center;border-radius:50%;flex:none}
+.sctl{display:flex;align-items:center;gap:10px;margin-top:4px}.sctl input[type=range]{padding:0;border:0;background:none;flex:1}.spct{width:38px;text-align:right;color:var(--mute)}
+.ssum{font-weight:600;margin:10px 0 6px}.ssum.done{color:var(--in)}.ssum.over{color:var(--out)}
+.sstick{position:sticky;bottom:-16px;background:var(--card);padding:10px 0 4px}
+.kindbtns{display:grid;gap:10px;margin:12px 0}.kindbtns button{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--text)}.kindbtns .kb-i{font-size:24px}.kindbtns small{display:block;color:var(--mute)}
+.kprog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:10px}.kprog i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.kseg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.kseg label{text-align:center;padding:8px 2px;font-size:13px;border-radius:10px;border:1px solid var(--line);cursor:pointer}.kseg input{display:none}.kseg label:has(input:checked){background:var(--acc);border-color:var(--acc);color:#fff}
+.lab{color:var(--mute);font-size:13px;display:block;margin-bottom:4px}
+.rule select{width:auto;padding:8px;font-size:14px}.rule .t{flex:1}
+.card input,.card textarea{margin-bottom:8px}
 .hidden{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="nav" id="nav">
-    <button data-v="month" class="on">Übersicht</button>
-    <button data-v="rec">Wiederkehrend</button>
-    <button data-v="cats">Kategorien</button>
-  </div>
 
   <!-- Monatsansicht -->
   <section id="v-month">
     <div class="month">
-      <button id="prev" aria-label="Voriger Monat">‹</button>
-      <h1 id="mlabel"></h1>
-      <button id="next" aria-label="Nächster Monat">›</button>
+      <button id="prev" class="mprev" aria-label="Voriger Monat">‹</button>
+      <h1 id="mlabel" class="mlabel"></h1>
+      <button id="next" class="mnext" aria-label="Nächster Monat">›</button>
     </div>
     <div class="sum">
       <div class="card"><small>Einnahmen</small><b class="in" id="sIn"></b></div>
       <div class="card"><small>Ausgaben</small><b class="out" id="sOut"></b></div>
     </div>
     <div class="card bal"><small>Saldo</small><b id="sBal"></b></div>
+    <div id="banners"></div>
     <div class="card hidden" id="backupBanner" style="border:1px solid #f59e0b"><p id="backupText" style="margin:0 0 8px"></p><button type="button" class="ok" id="backupNow" style="padding:10px 14px;border:0;border-radius:10px">Jetzt Backup erstellen</button></div>
     <p class="scanmsg hidden" id="impMsg" role="status" style="margin-bottom:10px"></p>
     <div class="card" id="donutCard"><h2>Ausgaben nach Kategorie</h2><div class="donut" id="donut"></div></div>
@@ -122,15 +171,63 @@ input[type=checkbox]{width:auto}
       <button data-f="out">Ausgaben</button>
     </div>
     <ul id="list"></ul>
-    <div class="foot">
+  </section>
+
+
+  <!-- Budget -->
+  <section id="v-budget" class="hidden">
+    <div class="month">
+      <button class="mprev" aria-label="Voriger Monat">‹</button>
+      <h1 class="mlabel"></h1>
+      <button class="mnext" aria-label="Nächster Monat">›</button>
+    </div>
+    <div id="budgetBody"></div>
+  </section>
+
+  <!-- Rückblick -->
+  <section id="v-review" class="hidden">
+    <div class="month">
+      <button class="mprev" aria-label="Voriger Monat">‹</button>
+      <h1 class="mlabel"></h1>
+      <button class="mnext" aria-label="Nächster Monat">›</button>
+    </div>
+    <div id="reviewBody"></div>
+  </section>
+
+  <!-- Mehr -->
+  <section id="v-more" class="hidden">
+    <h1 class="ptitle">Mehr</h1>
+    <button class="linkrow" data-go="goal"><span class="li">🎯</span><span class="lt"><b>Ziel &amp; Gewohnheiten</b><small id="goalSummary"></small></span><span class="ch">›</span></button>
+    <button class="linkrow" id="kindLink"><span class="li">🏷️</span><span class="lt"><b>Muss, Hebel, Gewohnheit</b><small id="kindSummary"></small></span><span class="ch">›</span></button>
+    <button class="linkrow" data-go="rec"><span class="li">🔁</span><span class="lt"><b>Wiederkehrende Buchungen</b><small>Miete, Gehalt, Abos</small></span><span class="ch">›</span></button>
+    <button class="linkrow" data-go="cats"><span class="li">🎨</span><span class="lt"><b>Kategorien</b><small>Eigene Kategorien, Symbole, Standard-Art</small></span><span class="ch">›</span></button>
+    <div class="card"><h2>Backup</h2><p class="hint">Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig, zum Beispiel in Google Drive.</p>
+    <div class="foot" style="margin-top:0">
       <button id="exp">Backup erstellen</button>
       <button id="imp">Backup einspielen</button>
       <input type="file" id="file" accept="application/json" hidden>
     </div>
+    </div>
+    <div class="card"><h2>So ordnest du deine Ausgaben ein</h2>
+      <ul class="kl" style="margin:0"><li><span class="kdot" style="background:#3b82f6"></span><span><b>🔒 Muss</b><br><small style="width:auto;text-align:left">Unvermeidbar: Miete, Strom, Versicherung</small></span></li>
+      <li><span class="kdot" style="background:#f59e0b"></span><span><b>🎚️ Hebel</b><br><small style="width:auto;text-align:left">Hier hast du Spielraum: Abos, Essen gehen, Anbieter wechseln</small></span></li>
+      <li><span class="kdot" style="background:#a855f7"></span><span><b>🔁 Gewohnheit</b><br><small style="width:auto;text-align:left">Angewohnheiten wie Kaffee unterwegs oder Lieferdienst. Dazu frage ich, ob sie noch zu deinem Ziel passen.</small></span></li></ul></div>
+  </section>
+
+  <!-- Ziel -->
+  <section id="v-goal" class="hidden">
+    <button class="back" data-go="more">‹ Mehr</button>
+    <div class="card"><h2>Dein Ziel</h2>
+      <input id="goalText" placeholder="z. B. 3.000 € für den Urlaub im Juni" maxlength="80" aria-label="Ziel">
+      <input id="goalSave" type="number" inputmode="decimal" min="0" step="1" placeholder="Sparziel pro Monat in € (optional)" aria-label="Sparziel pro Monat">
+      <button id="goalSaveBtn" class="ok">Speichern</button></div>
+    <div class="card"><h2>Gewohnheiten</h2><ul id="habitList"></ul></div>
+    <div class="card"><h2>Gemerkte Zuordnungen</h2><p class="hint">Einmal eingeordnet gilt für alle ähnlichen Buchungen, auch für künftige.</p><button class="ghost" id="quickKind">Schnell einordnen</button><ul id="ruleList"></ul></div>
   </section>
 
   <!-- Wiederkehrend -->
   <section id="v-rec" class="hidden">
+    <button class="back" data-go="more">‹ Mehr</button>
     <p class="hint">Diese Buchungen werden jeden Monat automatisch eingetragen (z. B. Miete, Gehalt, Abos). Änderungen gelten ab dem aktuellen Monat.</p>
     <div class="sum">
       <div class="card"><small>Fixe Einnahmen / Monat</small><b class="in" id="rIn"></b></div>
@@ -141,6 +238,7 @@ input[type=checkbox]{width:auto}
 
   <!-- Kategorien -->
   <section id="v-cats" class="hidden">
+    <button class="back" data-go="more">‹ Mehr</button>
     <div class="card">
       <h2>Neue Kategorie</h2>
       <form class="catform" id="catForm">
@@ -156,6 +254,44 @@ input[type=checkbox]{width:auto}
   </section>
 </div>
 <button class="fab" id="add" aria-label="Neuer Eintrag">+</button>
+<nav class="tabbar" aria-label="Bereiche">
+  <button data-v="month" class="on"><span class="ti">🏠</span>Übersicht</button>
+  <button data-v="budget"><span class="ti">💸</span>Budget</button>
+  <button data-v="review"><span class="ti">📊</span>Rückblick</button>
+  <button data-v="more"><span class="ti">⋯</span>Mehr</button>
+</nav>
+
+<dialog id="splitDlg" class="sheet">
+  <h2 id="splitTitle" style="font-size:18px;margin:0 0 4px"></h2>
+  <p class="hint" id="splitSub"></p>
+  <div id="splitBar"></div>
+  <div class="ssum" id="splitSummary"></div>
+  <div class="chips">
+    <button type="button" class="chip" id="splitSuggest">✨ Vorschlag aus deinen Ausgaben</button>
+    <button type="button" class="chip" id="splitLast">↩︎ Wie letztes Mal</button>
+    <button type="button" class="chip" id="splitRest">⚖️ Rest verteilen</button>
+    <button type="button" class="chip" id="splitClear">Leeren</button>
+  </div>
+  <div id="splitRows"></div>
+  <details id="splitMoreBox"><summary id="splitMoreSum" style="cursor:pointer;color:var(--mute);padding:8px 0"></summary><div id="splitMore"></div></details>
+  <label class="chk hidden" id="splitRecRow" style="margin-top:8px"><input type="checkbox" id="splitRec" checked> Für alle künftigen Monate übernehmen</label>
+  <div class="sstick"><div class="row"><button type="button" class="no" id="splitLater">Später</button><button type="button" class="ok" id="splitSave">Speichern</button></div></div>
+</dialog>
+
+<dialog id="kindDlg" class="sheet">
+  <div class="kprog"><i id="kindProg"></i></div>
+  <small class="lab" id="kindStep"></small>
+  <h2 id="kindTitle" style="font-size:20px;margin:0 0 2px"></h2>
+  <p class="hint" id="kindSub"></p>
+  <div class="kindbtns">
+    <button type="button" data-k="must"><span class="kb-i">🔒</span><span><b>Muss</b><small>Unvermeidbar: Miete, Strom, Versicherung</small></span></button>
+    <button type="button" data-k="lever"><span class="kb-i">🎚️</span><span><b>Hebel</b><small>Hier hast du Spielraum: Abos, Essen gehen, Anbieter</small></span></button>
+    <button type="button" data-k="habit"><span class="kb-i">🔁</span><span><b>Gewohnheit</b><small>Kaffee unterwegs, Lieferdienst, Kiosk</small></span></button>
+    <button type="button" data-k="save"><span class="kb-i">🐷</span><span><b>Sparen</b><small>Rücklage, zählt nicht als Konsum</small></span></button>
+  </div>
+  <label class="chk" id="kindRememberRow"><input type="checkbox" id="kindRemember" checked> <span id="kindRememberLabel"></span></label>
+  <div class="row" style="margin-top:10px"><button type="button" class="no" id="kindSkip">Überspringen</button><button type="button" class="no" id="kindClose">Fertig</button></div>
+</dialog>
 
 <dialog id="impDlg">
   <h2 style="font-size:17px;margin:0 0 4px">Gefundene Buchungen</h2>
@@ -185,11 +321,18 @@ input[type=checkbox]{width:auto}
     <input name="amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="Betrag in €" required>
     <input name="date" type="date" required>
     <select name="cat"></select>
+    <div id="kindRow"><small class="lab">Art der Ausgabe</small>
+      <div class="kseg"><label><input type="radio" name="kind" value="" checked><span>Auto</span></label><label><input type="radio" name="kind" value="must"><span>🔒 Muss</span></label><label><input type="radio" name="kind" value="lever"><span>🎚️ Hebel</span></label><label><input type="radio" name="kind" value="habit"><span>🔁 Gewohn.</span></label></div>
+      <p class="hint" id="kindAuto" style="margin:6px 0 0"></p>
+      <label class="chk hidden" id="kindRememberRow2" style="margin-top:6px"><input type="checkbox" name="kindRemember" checked> <span id="kindRememberText"></span></label></div>
+    <button type="button" class="impbtn hidden" id="splitFromDlg" style="margin:0">💸 Einnahme aufteilen …</button>
     <label class="chk"><input type="checkbox" name="rec"> <span id="recLabel">Jeden Monat wiederholen</span></label>
     <div class="row"><button type="button" class="no" id="cancel">Abbrechen</button><button class="ok">Speichern</button></div>
   </form>
 </dialog>
 
+<script src="logic.js"></script>
+<script src="features.js"></script>
 <script>
 const KEY = 'budget.db.v2', OLD = 'budget.entries.v1';
 const DEF = {
@@ -210,6 +353,7 @@ if (!db) {
   db = { entries: [], cats: { out: mk(DEF.out), in: mk(DEF.in) }, rec: [] };
   try { const o = JSON.parse(localStorage.getItem(OLD)); if (Array.isArray(o)) db.entries = o; } catch(e) {}
 }
+L.migrate(db);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e) { alert('Speichern nicht möglich'); } };
 const catOf = (type, name) => db.cats[type].find(c => c.name === name) || { icon:'❔', name, color:'#94a3b8' };
 
@@ -223,21 +367,27 @@ function ensure(ym) {
   for (const r of db.rec) {
     if (ym < r.start || (r.end && ym > r.end) || r.skip.includes(ym)) continue;
     if (db.entries.some(e => e.rec === r.id && e.date.startsWith(ym))) continue;
-    db.entries.push({ id: uid(), rec: r.id, type: r.type, title: r.title, amount: r.amount, cat: r.cat, date: ym + '-' + pad(Math.min(r.day, last)) });
+    const ne = { id: uid(), rec: r.id, type: r.type, title: r.title, amount: r.amount, cat: r.cat, date: ym + '-' + pad(Math.min(r.day, last)) };
+    if (r.kind) ne.kind = r.kind;
+    if (r.type === 'in' && r.split && r.split.length) ne.split = L.splitFromPct(r.split, r.amount);
+    db.entries.push(ne);
     changed = true;
   }
   if (changed) save();
 }
 
+const TAB = { rec: 'more', cats: 'more', goal: 'more' };
 function render() {
-  for (const v of ['month','rec','cats']) $('#v-' + v).classList.toggle('hidden', v !== view);
-  $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
-  $('#add').classList.toggle('hidden', view === 'cats');
-  if (view === 'month') renderMonth(); else if (view === 'rec') renderRec(); else renderCats();
+  const V = { month: renderMonth, budget: renderBudget, review: renderReview, more: renderMore, rec: renderRec, cats: renderCats, goal: renderGoal };
+  for (const v of Object.keys(V)) document.querySelector('#v-' + v).classList.toggle('hidden', v !== view);
+  document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.v === (TAB[view] || view)));
+  document.querySelectorAll('.mlabel').forEach(l => l.textContent = cur.toLocaleDateString('de-DE',{month:'long',year:'numeric'}));
+  document.querySelector('#add').classList.toggle('hidden', !['month','budget','rec'].includes(view));
+  V[view]();
 }
 
 function renderMonth() {
-  renderBackupBanner();
+  renderBackupBanner(); renderBanners();
   const ym = ymOf(cur);
   for (let i = 5; i >= 0; i--) ensure(ymOf(new Date(cur.getFullYear(), cur.getMonth() - i, 1)));
   ensure(ym);
@@ -316,7 +466,7 @@ function entryRow(e, withDate) {
     if (e.rec) { const r = db.rec.find(x => x.id === e.rec); if (r) r.skip.push(e.date.slice(0,7)); }
     db.entries = db.entries.filter(x => x.id !== e.id); save(); render();
   };
-  li.append(ic, t, amt, ed, del); return li;
+  li.append(ic, t, ...(e.type === 'out' ? [kindChip(e)] : []), amt, ed, del); return li;
 }
 
 function renderRec() {
@@ -354,13 +504,18 @@ function renderCats() {
       const t = document.createElement('div'); t.className = 't'; t.textContent = c.name;
       const n = db.entries.filter(e => e.type === type && e.cat === c.name).length;
       const s = document.createElement('small'); s.textContent = n + ' Einträge'; t.append(s);
+      let ksel = null;
+      if (type === 'out') {
+        ksel = h('select', { 'aria-label': 'Standard-Art für ' + c.name, style: 'width:auto;padding:6px;font-size:13px' }, [['', '– Art'], ['must', '🔒 Muss'], ['lever', '🎚️ Hebel'], ['habit', '🔁 Gewohnh.'], ['save', '🐷 Sparen']].map(([v, l]) => h('option', { value: v, selected: (c.kind || '') === v }, l)));
+        ksel.onchange = () => { if (ksel.value) c.kind = ksel.value; else delete c.kind; save(); };
+      }
       const del = document.createElement('button'); del.textContent = '🗑';
       del.onclick = () => {
         if (db.cats[type].length < 2) return alert('Mindestens eine Kategorie muss bleiben.');
         if (!confirm('Kategorie „' + c.name + '“ löschen?' + (n ? '\nBestehende Einträge behalten den Namen.' : ''))) return;
         db.cats[type] = db.cats[type].filter(x => x !== c); save(); render();
       };
-      li.append(ic, t, del); ul.append(li);
+      li.append(ic, t, ...(ksel ? [ksel] : []), del); ul.append(li);
     }
   }
 }
@@ -380,14 +535,14 @@ function fillCats(type, sel) {
   if (sel && !db.cats[type].some(c => c.name === sel)) s.add(new Option(sel, sel));
   if (sel) s.value = sel;
 }
-$$('input[name=type]').forEach(r => r.onchange = () => fillCats(r.value));
+$$('input[name=type]').forEach(r => r.onchange = () => { fillCats(r.value); updateKindRow(); });
 
-function openDlg(e, r) {
+function openDlg(e, r, presetType) {
   const f = $('#form'); f.reset();
   editId = e ? e.id : null; editRec = r || null;
   recMode = !!r || (!e && view === 'rec');
   const src = e || r;
-  const type = src ? src.type : 'out';
+  const type = src ? src.type : (presetType || 'out');
   f.type.value = type; fillCats(type, src && src.cat);
   f.rec.checked = recMode || !!(e && e.rec);
   f.rec.disabled = recMode;
@@ -396,6 +551,7 @@ function openDlg(e, r) {
   if (e) f.date.value = e.date;
   else if (r) f.date.value = ymOf(new Date()) + '-' + pad(Math.min(r.day, 28));
   else { const t = new Date(); f.date.value = ymOf(cur) === ymOf(t) ? t.toISOString().slice(0,10) : ymOf(cur) + '-01'; }
+  setKindForm(src);
   $('#scanMsg').classList.add('hidden');
   const fresh = !e && !r && !recMode;
   $('.scanrow').classList.toggle('hidden', !!e || !!r);
@@ -408,20 +564,28 @@ $('#form').onsubmit = ev => {
   const f = ev.target;
   const data = { type: f.type.value, title: f.title.value.trim(), amount: Math.round(parseFloat(f.amount.value) * 100) / 100, cat: f.cat.value };
   const date = f.date.value, ym = date.slice(0,7), day = Number(date.slice(8,10));
+  const kf = readKindForm(f, data); let toSplit = null;
   if (editRec) {
     Object.assign(editRec, data, { day });
+    if (kf.kind) editRec.kind = kf.kind; else delete editRec.kind;
     const now = ymOf(new Date());
     db.entries.forEach(e => {
       if (e.rec !== editRec.id || e.date.slice(0,7) < now) return;
       const [y, m] = e.date.split('-').map(Number);
       Object.assign(e, data, { date: e.date.slice(0,8) + pad(Math.min(day, new Date(y, m, 0).getDate())) });
+      if (kf.kind) e.kind = kf.kind; else delete e.kind;
+      if (e.split) e.split = L.scaleSplit(e.split, e.amount);
     });
   } else {
     let entry;
     if (editId) { entry = db.entries.find(x => x.id === editId); Object.assign(entry, data, { date }); }
-    else { entry = { id: uid(), ...data, date }; db.entries.push(entry); }
+    else { entry = { id: uid(), ...data, date }; db.entries.push(entry); if (data.type === 'in') toSplit = entry; }
+    if (editId && entry.split) entry.split = L.scaleSplit(entry.split, entry.amount);
+    applyKind(entry, kf, data.title);
     if (f.rec.checked && !entry.rec) {
       const r = { id: uid(), ...data, day, start: ym, skip: [] };
+      if (kf.kind && !kf.remember) r.kind = kf.kind;
+      if (entry.split) r.split = L.pctOf(entry.split, entry.amount);
       db.rec.push(r); entry.rec = r.id;
     } else if (!f.rec.checked && entry.rec) {
       const r = db.rec.find(x => x.id === entry.rec);
@@ -431,6 +595,7 @@ $('#form').onsubmit = ev => {
     if (view === 'month') cur = new Date(Number(ym.slice(0,4)), Number(ym.slice(5)) - 1, 1);
   }
   save(); render();
+  if (toSplit) setTimeout(() => openSplit(toSplit), 50);
 };
 
 
@@ -1099,9 +1264,8 @@ $('#impSave').onclick = () => {
 
 /* Navigation */
 const maxMonth = () => { const d = new Date(); d.setMonth(d.getMonth() + 12); return ymOf(d); };
-$('#prev').onclick = () => { cur.setMonth(cur.getMonth() - 1); render(); };
-$('#next').onclick = () => { if (ymOf(cur) >= maxMonth()) return; cur.setMonth(cur.getMonth() + 1); render(); };
-$$('#nav button').forEach(b => b.onclick = () => { view = b.dataset.v; render(); });
+$$('.mprev').forEach(b => b.onclick = () => { cur.setMonth(cur.getMonth() - 1); render(); });
+$$('.mnext').forEach(b => b.onclick = () => { if (ymOf(cur) >= maxMonth()) return; cur.setMonth(cur.getMonth() + 1); render(); });
 function syncTabs() { $$('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.f === filter)); }
 $$('.tabs button').forEach(b => b.onclick = () => { filter = b.dataset.f; catFilter = null; syncTabs(); render(); });
 
@@ -1139,7 +1303,7 @@ $('#file').onchange = async e => {
     if (Array.isArray(d)) d = { entries: d, cats: { out: mk(DEF.out), in: mk(DEF.in) }, rec: [] };
     if (!Array.isArray(d.entries) || !Array.isArray(d.rec) || !d.cats || !Array.isArray(d.cats.out) || !Array.isArray(d.cats.in)
         || !d.entries.every(x => x.id && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && x.amount > 0 && (x.type === 'in' || x.type === 'out'))) throw 0;
-    if (confirm(d.entries.length + ' Einträge importieren? Bestehende Daten werden ersetzt.')) { db = d; save(); render(); }
+    if (confirm(d.entries.length + ' Einträge importieren? Bestehende Daten werden ersetzt.')) { db = L.migrate(d); save(); render(); }
   } catch { alert('Ungültige Datei'); }
   e.target.value = '';
 };
@@ -1149,6 +1313,7 @@ if ('serviceWorker' in navigator && !NATIVE) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) location.reload(); });
 }
+initFeatures();
 render();
 </script>
 </body>

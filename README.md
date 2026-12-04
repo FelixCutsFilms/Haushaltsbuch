@@ -12,8 +12,14 @@ Die Daten liegen im geschützten App-Speicher. „Browserdaten löschen" betriff
 ## Als Web-App (PWA)
 Die App liegt in `www/` und wird per GitHub Pages veröffentlicht. Lokal testen: `python3 -m http.server 8000 --directory www`.
 
+## Budget, Rückblick und Einordnung
+- **Budget (Töpfe):** Eine Einnahme lässt sich auf Kategorien aufteilen (Schieberegler, „Vorschlag aus deinen Ausgaben“, „Wie letztes Mal“, „Rest verteilen“). Ausgaben werden vom Topf der Kategorie abgezogen. Bei wiederkehrendem Gehalt gilt die Aufteilung automatisch jeden Monat.
+- **Rückblick:** Vergleich jeder Kategorie mit dem Vormonat und dem Schnitt der letzten Monate, Hinweise in Klartext, Ranking der Kosten (Händler, Einzelposten, Kategorien; 1/3/12 Monate; nach Art gefiltert). Ein Hinweis erscheint in den letzten Tagen und am Anfang eines Monats.
+- **Muss · Hebel · Gewohnheit:** Einmal pro Händler einordnen, gilt für alle gleichnamigen Buchungen (Regeln), Kategorien haben eine Standard-Art. Bei Gewohnheiten fragt die App, ob sie noch zum Ziel passen (passt / reduzieren / streichen) und zeigt den Fortschritt.
+- Rechenlogik: `www/logic.js` (testbar ohne Oberfläche, `npm test`), Oberfläche: `www/features.js`.
+
 ## Aufbau
-- `www/` – die Web-App (eine HTML-Datei, kein Build nötig), `www/vendor/tesseract/` – gebündelte Texterkennung, `www/vendor/pdfjs/` – PDF-Leser (pdf.js)
+- `www/` – die Web-App (`index.html`, `features.js` Oberfläche für Budget/Rückblick, `logic.js` Rechenlogik; kein Build nötig), `www/vendor/tesseract/` – gebündelte Texterkennung, `www/vendor/pdfjs/` – PDF-Leser (pdf.js)
 - `android/` – Capacitor-Projekt, das `www/` in eine native Android-App einpackt
 - `.github/workflows/android.yml` – baut die APK und veröffentlicht sie im Release „latest"
 - `.github/workflows/pages.yml` – veröffentlicht die Web-Version
