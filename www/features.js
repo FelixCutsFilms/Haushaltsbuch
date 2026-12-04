@@ -229,9 +229,9 @@ function renderReview() {
 
   // Ranking
   const R = L.ranking(db, ym, { by: UI.rankBy, months: UI.rankMonths, kind: UI.rankKind }), top = R.rows.length ? R.rows[0].amount : 1;
-  const rk = r => h('li', { class: 'rk' }, h('span', { class: 'rn' }, r.rank), h('div', { class: 't' }, h('div', {}, r.label), h('small', {}, (r.count > 1 ? r.count + '× · ' : '') + (r.cat || '') + (r.date ? ' · ' + new Date(r.date).toLocaleDateString('de-DE') : ''))),
-    r.kind ? h('span', { class: 'kdot', title: L.KINDS[r.kind].label, style: `background:${L.KINDS[r.kind].color}` }) : null,
-    h('div', { class: 'rr' }, h('b', {}, eur(r.amount)), h('small', {}, Math.round(r.share * 100) + ' %')),
+  const rk = r => h('li', { class: 'rk' }, h('span', { class: 'rn' }, r.rank),
+    h('div', { class: 't' }, h('div', {}, r.label), h('small', {}, r.kind ? h('span', { class: 'kdot', title: L.KINDS[r.kind].label, style: `background:${L.KINDS[r.kind].color};margin-right:6px` }) : null, (r.count > 1 ? r.count + '× · ' : '') + (r.cat || '') + (r.date ? ' · ' + new Date(r.date).toLocaleDateString('de-DE') : ''))),
+    h('div', { class: 'rr' }, h('b', {}, eur(r.amount)), h('small', {}, Math.round(r.share * 100) + '\u00a0%')),
     h('div', { class: 'rbar' }, h('i', { style: `width:${r.amount / top * 100}%;background:${catOf('out', r.cat).color}` })));
   body.append(card('Ranking: Wofür geht das Geld drauf?',
     chips([['payee', 'Händler'], ['item', 'Einzelposten'], ['cat', 'Kategorien']], UI.rankBy, v => { UI.rankBy = v; render(); }),
