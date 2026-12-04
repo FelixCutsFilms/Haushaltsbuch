@@ -3,147 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0d10" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <title>Haushaltsbuch</title>
-<style>
-:root{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--mute:#94a3b8;--in:#22c55e;--out:#ef4444;--acc:#3b82f6;--line:#334155}
-@media (prefers-color-scheme:light){:root{--bg:#f1f5f9;--card:#fff;--text:#0f172a;--mute:#64748b;--line:#e2e8f0}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 140px}
-.wrap{max-width:560px;margin:0 auto}
-button{font:inherit;color:inherit}
-.nav{display:flex;gap:6px;margin-bottom:14px;background:var(--card);padding:4px;border-radius:12px}
-.nav button{flex:1;padding:9px 4px;border:0;border-radius:9px;background:none;color:var(--mute);font-size:14px}
-.nav button.on{background:var(--acc);color:#fff}
-.month{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.month button{background:var(--card);border:0;border-radius:10px;width:44px;height:44px;font-size:20px}
-.month h1{font-size:20px;margin:0}
-.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
-.sum .card{margin:0}
-.card small{color:var(--mute);display:block}
-.card b{font-size:20px}
-.card h2{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:600}
-.in{color:var(--in)}.out{color:var(--out)}
-.bal{text-align:center}.bal b{font-size:30px}
-.donut{display:flex;gap:14px;align-items:center}
-.donut svg{width:130px;height:130px;flex:none;transform:rotate(-90deg)}
-.donut .mid{position:relative;flex:none}
-.donut .mid span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute);text-align:center}
-.legend{flex:1;min-width:0}
-.lg{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px;cursor:pointer;border:0;background:none;width:100%;text-align:left}
-.lg.sel{font-weight:700}
-.dot{width:12px;height:12px;border-radius:50%;flex:none}
-.lg .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lg .p{color:var(--mute);font-size:12px}
-.bars{display:flex;align-items:flex-end;gap:8px;height:110px}
-.bars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
-.bars .pair{display:flex;gap:3px;align-items:flex-end;flex:1;width:100%;justify-content:center}
-.bars .pair i{display:block;width:40%;border-radius:4px 4px 0 0;min-height:2px}
-.bars small{font-size:11px;color:var(--mute)}
-.bars .col.cur small{color:var(--text);font-weight:700}
-.tabs{display:flex;gap:8px;margin-bottom:12px}
-.tabs button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);font-size:14px}
-.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px}
-li .ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
-li .t{flex:1;min-width:0}li .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-li .t small{color:var(--mute);display:block}
-li button{background:none;border:0;color:var(--mute);font-size:18px;padding:6px}
-.empty{text-align:center;color:var(--mute);padding:26px 0}
-.fab{position:fixed;right:20px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:32px;box-shadow:0 4px 14px #0006}
-dialog{border:0;border-radius:16px;background:var(--card);color:var(--text);width:min(92vw,420px);padding:18px}
-dialog::backdrop{background:#0009}
-form{display:grid;gap:10px}
-input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px}
-input[type=color]{padding:2px;height:46px}
-input[type=checkbox]{width:auto}
-.chk{display:flex;align-items:center;gap:10px;font-size:15px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg label{text-align:center;padding:10px;border-radius:10px;border:1px solid var(--line);cursor:pointer}
-.seg input{display:none}
-.seg label:has(input[value=in]:checked){background:var(--in);color:#fff;border-color:var(--in)}
-.seg label:has(input[value=out]:checked){background:var(--out);color:#fff;border-color:var(--out)}
-.row{display:flex;gap:8px}.row button{flex:1;padding:12px;border-radius:10px;border:0;font-size:16px}
-.ok{background:var(--acc);color:#fff}.no{background:var(--line)}
-.catform{display:grid;grid-template-columns:60px 1fr 56px;gap:8px;margin-bottom:8px}
-.catform select,.catform button{grid-column:1/-1}
-.foot{display:flex;gap:8px;margin-top:20px}
-.foot button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);font-size:13px}
-.hint{color:var(--mute);font-size:13px;margin:0 0 12px}
-.scanrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.scanrow button{padding:11px 6px;border-radius:10px;border:1px dashed var(--acc);background:none;color:var(--acc);font-size:14px}
-.scanrow button:disabled{opacity:.5}
-.scanmsg{font-size:13px;color:var(--mute);margin:0}
-.impbtn{width:100%;padding:12px;border-radius:12px;border:1px dashed var(--acc);background:none;color:var(--acc);font-size:15px;margin-bottom:6px}
-.impbtn:disabled{opacity:.5}
-#impDlg{width:min(94vw,460px);max-height:90vh;overflow:auto}
-#impDlg>.row{position:sticky;bottom:-18px;background:var(--card);padding:10px 0 2px}
-.improw{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;display:grid;gap:6px}
-.improw.off{opacity:.45}
-.improw .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.improw input,.improw select{padding:9px;font-size:15px}
-.improw .chk b{margin-left:auto}
-.improw .dupl{color:#f59e0b;font-size:12px}
-
-/* Untere Tab-Leiste */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-.tabbar button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--mute);font-size:11px;border-radius:12px}
-.tabbar .ti{font-size:21px;line-height:1}.tabbar button.on{color:var(--acc);font-weight:600}
-.ptitle{font-size:22px;margin:4px 0 14px}
-.back{background:none;border:0;color:var(--acc);font-size:15px;padding:6px 0;margin-bottom:6px}
-.linkrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:0;border-radius:14px;padding:14px;margin-bottom:10px;color:var(--text)}
-.linkrow .li{font-size:22px}.linkrow .lt{flex:1;min-width:0}.linkrow .lt b{display:block}.linkrow .lt small{color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.linkrow .ch{color:var(--mute);font-size:20px}
-.hero .big{font-size:34px;font-weight:700;margin:2px 0}.hero .sub{margin-bottom:10px}.hero>small{color:var(--mute)}
-.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
-.stat small{display:block;color:var(--mute);font-size:12px}.stat b{font-size:17px}.warn{color:#f59e0b}
-.stack{display:flex;height:12px;border-radius:7px;overflow:hidden;background:var(--line);gap:2px}.stack i{display:block;min-width:3px}
-.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
-.pill.up{background:#ef444426;color:#ef4444}.pill.down{background:#22c55e26;color:#16a34a}.pill.flat{background:var(--line);color:var(--mute)}.pill em{font-style:normal;font-weight:400;opacity:.85}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.chip{border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:6px 12px;font-size:13px}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.card button.ok,.sheet button.ok,button.ok.big{border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}button.ok.big{padding:12px 18px;border-radius:12px;font-size:16px}
-.ghost{border:1px solid var(--line);background:none;color:var(--text);border-radius:10px;padding:9px 12px;font-size:14px}
-.empty-card{text-align:center;padding:26px 18px}.empty-card .ei{font-size:38px;margin-bottom:6px}.empty-card b{display:block;margin-bottom:6px}
-.banner{display:flex;align-items:center;gap:12px;border:1px solid var(--acc);padding:12px 14px;margin-bottom:10px}.banner .bt b{font-size:15px}.banner .bt small{font-size:13px}.banner button.ok{white-space:nowrap}
-.card ul b,.card li b{font-size:16px}.banner .bi{font-size:26px}.banner .bt{flex:1;min-width:0}.banner .bt b{display:block}.banner .bt small{color:var(--mute);display:block}
-.card ul li{background:none;border-radius:0;padding:10px 0;margin:0;border-bottom:1px solid var(--line)}.card ul li:last-child{border-bottom:0}
-.status{font-size:12px;white-space:nowrap}.status.done{color:var(--in)}.status.part{color:#f59e0b}.status.none{color:var(--mute)}
-.card li.topf{display:block}.tl{display:flex;align-items:center;gap:10px}.tl .t{flex:1;min-width:0}
-.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;border-radius:5px}
-.s-ok{color:var(--in)}.s-warn{color:#f59e0b}.s-over{color:var(--out)}.bar.s-ok i{background:var(--in)}.bar.s-warn i{background:#f59e0b}.bar.s-over i{background:var(--out)}
-details.card summary,.card details summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0}
-.ins li{align-items:flex-start;gap:10px}.ins .ii{font-size:18px;line-height:1.3}
-.cmp .t{flex:1;min-width:0}.cmp .t small{color:var(--mute)}.cmp .cr{text-align:right;display:grid;gap:3px;justify-items:end}
-.spark{display:flex;align-items:flex-end;gap:2px;height:28px;width:46px;flex:none}.spark i{display:block;flex:1;background:var(--line);border-radius:2px}.spark i.last{background:var(--acc)}
-.card li.rk{display:grid;grid-template-columns:26px 1fr auto auto;gap:4px 10px;align-items:center}.rk .rn{font-weight:700;color:var(--mute);text-align:center}.rk .t{min-width:0}.rk .t small{color:var(--mute)}
-.rk .rbar{grid-column:2/-1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.rk .rbar i{display:block;height:100%;border-radius:3px}
-.rr{text-align:right}.rr small{display:block;color:var(--mute);font-size:12px}
-.kdot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
-.kl li{display:flex;align-items:center;gap:8px}.kl .kn{flex:1}.kl small{color:var(--mute);width:34px;text-align:right}
-.tip{background:#f59e0b1f;border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:14px}
-.goal{font-weight:600;margin:0 0 8px}
-.hq{padding:10px 0;border-top:1px solid var(--line)}.hq p{margin:0 0 8px}.hbtn{display:flex;gap:8px;flex-wrap:wrap}.hbtn .ghost{flex:1;min-width:90px}
-.hp{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.hp small{display:block;color:var(--mute)}
-.kchip{width:30px;height:30px;border-radius:50%;border:1px solid;display:inline-flex;align-items:center;justify-content:center;font-size:14px;padding:0!important;flex:none}.kchip.none{border-style:dashed;color:var(--mute)!important;background:none;border-color:var(--mute)}
-li .kchip{margin:0 -2px}
-dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:20px 20px 0 0;max-height:92vh;overflow:auto;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
-.srow{padding:10px 0;border-bottom:1px solid var(--line)}.shead{display:flex;align-items:center;gap:10px}.shead b{flex:1;min-width:0}.shead input{width:108px;text-align:right}.shead .ic{width:32px;height:32px;font-size:16px;display:flex;align-items:center;justify-content:center;border-radius:50%;flex:none}
-.sctl{display:flex;align-items:center;gap:10px;margin-top:4px}.sctl input[type=range]{padding:0;border:0;background:none;flex:1}.spct{width:38px;text-align:right;color:var(--mute)}
-.ssum{font-weight:600;margin:10px 0 6px}.ssum.done{color:var(--in)}.ssum.over{color:var(--out)}
-.sstick{position:sticky;bottom:-16px;background:var(--card);padding:10px 0 4px}
-.kindbtns{display:grid;gap:10px;margin:12px 0}.kindbtns button{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--text)}.kindbtns .kb-i{font-size:24px}.kindbtns small{display:block;color:var(--mute)}
-.kprog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:10px}.kprog i{display:block;height:100%;background:var(--acc);transition:width .2s}
-.kseg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.kseg label{text-align:center;padding:8px 2px;font-size:13px;border-radius:10px;border:1px solid var(--line);cursor:pointer}.kseg input{display:none}.kseg label:has(input:checked){background:var(--acc);border-color:var(--acc);color:#fff}
-.lab{color:var(--mute);font-size:13px;display:block;margin-bottom:4px}
-.rule select{width:auto;padding:8px;font-size:14px}.rule .t{flex:1}
-.card input,.card textarea{margin-bottom:8px}
-.hidden{display:none!important}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrap">
@@ -155,13 +21,10 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:20px 20
       <h1 id="mlabel" class="mlabel"></h1>
       <button id="next" class="mnext" aria-label="Nächster Monat">›</button>
     </div>
-    <div class="sum">
-      <div class="card"><small>Einnahmen</small><b class="in" id="sIn"></b></div>
-      <div class="card"><small>Ausgaben</small><b class="out" id="sOut"></b></div>
-    </div>
-    <div class="card bal"><small>Saldo</small><b id="sBal"></b></div>
-    <div id="banners"></div>
-    <div class="card hidden" id="backupBanner" style="border:1px solid #f59e0b"><p id="backupText" style="margin:0 0 8px"></p><button type="button" class="ok" id="backupNow" style="padding:10px 14px;border:0;border-radius:10px">Jetzt Backup erstellen</button></div>
+    <div class="card hero"><small class="eyebrow">Saldo</small><b class="big" id="sBal"></b>
+      <div class="duo"><div><small>Einnahmen</small><b class="in" id="sIn"></b></div><div><small>Ausgaben</small><b id="sOut"></b></div></div></div>
+    <div class="card notices hidden" id="notices"><div id="banners"></div>
+      <div class="nrow hidden" id="backupBanner"><span class="ndot"></span><div class="nt"><span id="backupText"></span><small>Sichere deine Daten, z. B. in Google Drive.</small></div><button type="button" class="link" id="backupNow">Sichern</button></div></div>
     <p class="scanmsg hidden" id="impMsg" role="status" style="margin-bottom:10px"></p>
     <div class="card" id="donutCard"><h2>Ausgaben nach Kategorie</h2><div class="donut" id="donut"></div></div>
     <div class="card"><h2>Letzte 6 Monate</h2><div class="bars" id="bars"></div></div>
@@ -197,10 +60,12 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:20px 20
   <!-- Mehr -->
   <section id="v-more" class="hidden">
     <h1 class="ptitle">Mehr</h1>
-    <button class="linkrow" data-go="goal"><span class="li">🎯</span><span class="lt"><b>Ziel &amp; Gewohnheiten</b><small id="goalSummary"></small></span><span class="ch">›</span></button>
-    <button class="linkrow" id="kindLink"><span class="li">🏷️</span><span class="lt"><b>Muss, Hebel, Gewohnheit</b><small id="kindSummary"></small></span><span class="ch">›</span></button>
-    <button class="linkrow" data-go="rec"><span class="li">🔁</span><span class="lt"><b>Wiederkehrende Buchungen</b><small>Miete, Gehalt, Abos</small></span><span class="ch">›</span></button>
-    <button class="linkrow" data-go="cats"><span class="li">🎨</span><span class="lt"><b>Kategorien</b><small>Eigene Kategorien, Symbole, Standard-Art</small></span><span class="ch">›</span></button>
+    <div class="group">
+    <button class="linkrow" data-go="goal"><span class="lt"><b>Ziel &amp; Gewohnheiten</b><small id="goalSummary"></small></span><span class="ch">›</span></button>
+    <button class="linkrow" id="kindLink"><span class="lt"><b>Muss, Hebel, Gewohnheit</b><small id="kindSummary"></small></span><span class="ch">›</span></button>
+    <button class="linkrow" data-go="rec"><span class="lt"><b>Wiederkehrende Buchungen</b><small>Miete, Gehalt, Abos</small></span><span class="ch">›</span></button>
+    <button class="linkrow" data-go="cats"><span class="lt"><b>Kategorien</b><small>Eigene Kategorien, Symbole, Standard-Art</small></span><span class="ch">›</span></button>
+    </div>
     <div class="card"><h2>Backup</h2><p class="hint">Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig, zum Beispiel in Google Drive.</p>
     <div class="foot" style="margin-top:0">
       <button id="exp">Backup erstellen</button>
@@ -209,9 +74,9 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:20px 20
     </div>
     </div>
     <div class="card"><h2>So ordnest du deine Ausgaben ein</h2>
-      <ul class="kl" style="margin:0"><li><span class="kdot" style="background:#3b82f6"></span><span><b>🔒 Muss</b><br><small style="width:auto;text-align:left">Unvermeidbar: Miete, Strom, Versicherung</small></span></li>
-      <li><span class="kdot" style="background:#f59e0b"></span><span><b>🎚️ Hebel</b><br><small style="width:auto;text-align:left">Hier hast du Spielraum: Abos, Essen gehen, Anbieter wechseln</small></span></li>
-      <li><span class="kdot" style="background:#a855f7"></span><span><b>🔁 Gewohnheit</b><br><small style="width:auto;text-align:left">Angewohnheiten wie Kaffee unterwegs oder Lieferdienst. Dazu frage ich, ob sie noch zu deinem Ziel passen.</small></span></li></ul></div>
+      <ul class="kl" style="margin:0"><li><span class="kdot" style="background:#5b7db1"></span><span><b>Muss</b><br><small style="width:auto;text-align:left">Unvermeidbar: Miete, Strom, Versicherung</small></span></li>
+      <li><span class="kdot" style="background:#c9953a"></span><span><b>Hebel</b><br><small style="width:auto;text-align:left">Hier hast du Spielraum: Abos, Essen gehen, Anbieter wechseln</small></span></li>
+      <li><span class="kdot" style="background:#8e6bb5"></span><span><b>Gewohnheit</b><br><small style="width:auto;text-align:left">Angewohnheiten wie Kaffee unterwegs oder Lieferdienst. Dazu frage ich, ob sie noch zu deinem Ziel passen.</small></span></li></ul></div>
   </section>
 
   <!-- Ziel -->
@@ -229,10 +94,7 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:20px 20
   <section id="v-rec" class="hidden">
     <button class="back" data-go="more">‹ Mehr</button>
     <p class="hint">Diese Buchungen werden jeden Monat automatisch eingetragen (z. B. Miete, Gehalt, Abos). Änderungen gelten ab dem aktuellen Monat.</p>
-    <div class="sum">
-      <div class="card"><small>Fixe Einnahmen / Monat</small><b class="in" id="rIn"></b></div>
-      <div class="card"><small>Fixe Ausgaben / Monat</small><b class="out" id="rOut"></b></div>
-    </div>
+    <div class="card"><div class="duo" style="margin:0;padding:0;border:0"><div><small>Fixe Einnahmen / Monat</small><b class="in" id="rIn"></b></div><div><small>Fixe Ausgaben / Monat</small><b id="rOut"></b></div></div></div>
     <ul id="recList"></ul>
   </section>
 
@@ -255,10 +117,10 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:20px 20
 </div>
 <button class="fab" id="add" aria-label="Neuer Eintrag">+</button>
 <nav class="tabbar" aria-label="Bereiche">
-  <button data-v="month" class="on"><span class="ti">🏠</span>Übersicht</button>
-  <button data-v="budget"><span class="ti">💸</span>Budget</button>
-  <button data-v="review"><span class="ti">📊</span>Rückblick</button>
-  <button data-v="more"><span class="ti">⋯</span>Mehr</button>
+  <button data-v="month" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>Übersicht</button>
+  <button data-v="budget"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5V17a2 2 0 0 0 2 2h12a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5z"/><circle cx="15.5" cy="13.5" r=".6"/></svg>Budget</button>
+  <button data-v="review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>Rückblick</button>
+  <button data-v="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="18.5" cy="12" r="1.1" fill="currentColor"/></svg>Mehr</button>
 </nav>
 
 <dialog id="splitDlg" class="sheet">
@@ -267,9 +129,9 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:20px 20
   <div id="splitBar"></div>
   <div class="ssum" id="splitSummary"></div>
   <div class="chips">
-    <button type="button" class="chip" id="splitSuggest">✨ Vorschlag aus deinen Ausgaben</button>
-    <button type="button" class="chip" id="splitLast">↩︎ Wie letztes Mal</button>
-    <button type="button" class="chip" id="splitRest">⚖️ Rest verteilen</button>
+    <button type="button" class="chip" id="splitSuggest">Vorschlag aus deinen Ausgaben</button>
+    <button type="button" class="chip" id="splitLast">Wie letztes Mal</button>
+    <button type="button" class="chip" id="splitRest">Rest verteilen</button>
     <button type="button" class="chip" id="splitClear">Leeren</button>
   </div>
   <div id="splitRows"></div>
@@ -284,10 +146,10 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:20px 20
   <h2 id="kindTitle" style="font-size:20px;margin:0 0 2px"></h2>
   <p class="hint" id="kindSub"></p>
   <div class="kindbtns">
-    <button type="button" data-k="must"><span class="kb-i">🔒</span><span><b>Muss</b><small>Unvermeidbar: Miete, Strom, Versicherung</small></span></button>
-    <button type="button" data-k="lever"><span class="kb-i">🎚️</span><span><b>Hebel</b><small>Hier hast du Spielraum: Abos, Essen gehen, Anbieter</small></span></button>
-    <button type="button" data-k="habit"><span class="kb-i">🔁</span><span><b>Gewohnheit</b><small>Kaffee unterwegs, Lieferdienst, Kiosk</small></span></button>
-    <button type="button" data-k="save"><span class="kb-i">🐷</span><span><b>Sparen</b><small>Rücklage, zählt nicht als Konsum</small></span></button>
+    <button type="button" data-k="must"><span class="kb-dot" style="background:#5b7db1"></span><span><b>Muss</b><small>Unvermeidbar: Miete, Strom, Versicherung</small></span></button>
+    <button type="button" data-k="lever"><span class="kb-dot" style="background:#c9953a"></span><span><b>Hebel</b><small>Hier hast du Spielraum: Abos, Essen gehen, Anbieter</small></span></button>
+    <button type="button" data-k="habit"><span class="kb-dot" style="background:#8e6bb5"></span><span><b>Gewohnheit</b><small>Kaffee unterwegs, Lieferdienst, Kiosk</small></span></button>
+    <button type="button" data-k="save"><span class="kb-dot" style="background:#4f9d7e"></span><span><b>Sparen</b><small>Rücklage, zählt nicht als Konsum</small></span></button>
   </div>
   <label class="chk" id="kindRememberRow"><input type="checkbox" id="kindRemember" checked> <span id="kindRememberLabel"></span></label>
   <div class="row" style="margin-top:10px"><button type="button" class="no" id="kindSkip">Überspringen</button><button type="button" class="no" id="kindClose">Fertig</button></div>
@@ -309,12 +171,12 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:20px 20
       <label><input type="radio" name="type" value="in"><span>Einnahme</span></label>
     </div>
     <div class="scanrow">
-      <button type="button" id="scanCam">📷 Beleg fotografieren</button>
-      <button type="button" id="scanGal">🖼️ Aus Galerie</button>
+      <button type="button" id="scanCam">Beleg fotografieren</button>
+      <button type="button" id="scanGal">Aus Galerie</button>
     </div>
     <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
     <input type="file" id="fileGal" accept="image/*" hidden>
-    <button type="button" class="impbtn" id="impBtn" style="margin:0">📸 Screenshot oder PDF mit mehreren Buchungen</button>
+    <button type="button" class="impbtn" id="impBtn" style="margin:0">Screenshot oder PDF mit mehreren Buchungen</button>
     <input type="file" id="impFile" accept="image/*,application/pdf" multiple hidden>
     <p class="scanmsg hidden" id="scanMsg" role="status"></p>
     <input name="title" placeholder="Bezeichnung (z. B. Miete)" required maxlength="60">
@@ -322,11 +184,12 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:20px 20
     <input name="date" type="date" required>
     <select name="cat"></select>
     <div id="kindRow"><small class="lab">Art der Ausgabe</small>
-      <div class="kseg"><label><input type="radio" name="kind" value="" checked><span>Auto</span></label><label><input type="radio" name="kind" value="must"><span>🔒 Muss</span></label><label><input type="radio" name="kind" value="lever"><span>🎚️ Hebel</span></label><label><input type="radio" name="kind" value="habit"><span>🔁 Gewohn.</span></label></div>
+      <div class="kseg"><label><input type="radio" name="kind" value="" checked><span>Auto</span></label><label><input type="radio" name="kind" value="must"><span>Muss</span></label><label><input type="radio" name="kind" value="lever"><span>Hebel</span></label><label><input type="radio" name="kind" value="habit"><span>Gewohn.</span></label></div>
       <p class="hint" id="kindAuto" style="margin:6px 0 0"></p>
       <label class="chk hidden" id="kindRememberRow2" style="margin-top:6px"><input type="checkbox" name="kindRemember" checked> <span id="kindRememberText"></span></label></div>
-    <button type="button" class="impbtn hidden" id="splitFromDlg" style="margin:0">💸 Einnahme aufteilen …</button>
+    <button type="button" class="impbtn hidden" id="splitFromDlg" style="margin:0">Einnahme aufteilen …</button>
     <label class="chk"><input type="checkbox" name="rec"> <span id="recLabel">Jeden Monat wiederholen</span></label>
+    <button type="button" class="link danger plain hidden" id="delEntry" style="justify-self:start">Eintrag löschen</button>
     <div class="row"><button type="button" class="no" id="cancel">Abbrechen</button><button class="ok">Speichern</button></div>
   </form>
 </dialog>
@@ -382,7 +245,7 @@ function render() {
   for (const v of Object.keys(V)) document.querySelector('#v-' + v).classList.toggle('hidden', v !== view);
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.v === (TAB[view] || view)));
   document.querySelectorAll('.mlabel').forEach(l => l.textContent = cur.toLocaleDateString('de-DE',{month:'long',year:'numeric'}));
-  document.querySelector('#add').classList.toggle('hidden', !['month','budget','rec'].includes(view));
+  document.querySelector('#add').classList.toggle('hidden', !['month','rec'].includes(view));
   V[view]();
 }
 
@@ -396,7 +259,7 @@ function renderMonth() {
   const sum = t => all.filter(e => e.type === t).reduce((s,e) => s + e.amount, 0);
   const i = sum('in'), o = sum('out');
   $('#sIn').textContent = eur(i); $('#sOut').textContent = eur(o);
-  const b = $('#sBal'); b.textContent = eur(i - o); b.className = i - o >= 0 ? 'in' : 'out';
+  const b = $('#sBal'); b.textContent = eur(i - o); b.className = 'big' + (i - o >= 0 ? '' : ' out');
 
   // Ringdiagramm Ausgaben
   const by = {};
@@ -405,10 +268,10 @@ function renderMonth() {
   const dc = $('#donut'); dc.innerHTML = '';
   $('#donutCard').classList.toggle('hidden', !rows.length);
   if (rows.length) {
-    const R = 40, C = 2 * Math.PI * R; let off = 0, segs = '';
+    const R = 42, C = 2 * Math.PI * R; let off = 0, segs = '';
     for (const [name, v] of rows) {
       const len = v / o * C;
-      segs += `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${catOf('out',name).color}" stroke-width="18" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" opacity="${catFilter && catFilter !== name ? .3 : 1}"/>`;
+      segs += `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${catOf('out',name).color}" stroke-width="10" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" opacity="${catFilter && catFilter !== name ? .3 : 1}"/>`;
       off += len;
     }
     const mid = document.createElement('div'); mid.className = 'mid';
@@ -449,24 +312,30 @@ function renderMonth() {
   for (const e of vis) ul.append(entryRow(e, true));
 }
 
+function deleteEntry(e) {
+  if (!confirm('„' + e.title + '“ löschen?' + (e.rec ? '\n(Nur dieser Monat, die Wiederholung bleibt aktiv.)' : ''))) return;
+  if (e.rec) { const r = db.rec.find(x => x.id === e.rec); if (r) r.skip.push(e.date.slice(0,7)); }
+  db.entries = db.entries.filter(x => x.id !== e.id); save(); render();
+}
+function deleteRec(r) {
+  if (!confirm('„' + r.title + '“ nicht mehr wiederholen?\nKünftige Monate werden entfernt, vergangene bleiben erhalten.')) return;
+  const now = ymOf(new Date());
+  db.entries = db.entries.filter(e => !(e.rec === r.id && e.date.slice(0,7) > now));
+  db.entries.forEach(e => { if (e.rec === r.id) delete e.rec; });
+  db.rec = db.rec.filter(x => x.id !== r.id); save(); render();
+}
 function entryRow(e, withDate) {
   const c = catOf(e.type, e.cat), li = document.createElement('li');
   const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = c.icon; ic.style.background = c.color + '33';
   const t = document.createElement('div'); t.className = 't';
   const a = document.createElement('div'); a.textContent = e.title;
   const s = document.createElement('small');
-  s.textContent = (withDate ? new Date(e.date).toLocaleDateString('de-DE') + ' · ' : '') + e.cat + (e.rec ? ' · 🔁' : '');
+  s.textContent = (withDate ? new Date(e.date).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }) + ' · ' : '') + e.cat + (e.rec ? ' · wiederkehrend' : '');
   t.append(a, s);
   const amt = document.createElement('b'); amt.className = e.type;
   amt.textContent = (e.type === 'in' ? '+' : '−') + eur(e.amount);
-  const ed = document.createElement('button'); ed.textContent = '✎'; ed.onclick = () => openDlg(e);
-  const del = document.createElement('button'); del.textContent = '🗑';
-  del.onclick = () => {
-    if (!confirm('„' + e.title + '“ löschen?' + (e.rec ? '\n(Nur dieser Monat, die Wiederholung bleibt aktiv.)' : ''))) return;
-    if (e.rec) { const r = db.rec.find(x => x.id === e.rec); if (r) r.skip.push(e.date.slice(0,7)); }
-    db.entries = db.entries.filter(x => x.id !== e.id); save(); render();
-  };
-  li.append(ic, t, ...(e.type === 'out' ? [kindChip(e)] : []), amt, ed, del); return li;
+  li.onclick = () => openDlg(e);
+  li.append(ic, t, ...(e.type === 'out' ? [kindChip(e)] : []), amt); return li;
 }
 
 function renderRec() {
@@ -482,16 +351,8 @@ function renderRec() {
     const s = document.createElement('small'); s.textContent = `am ${r.day}. jeden Monat · ${r.cat}`;
     t.append(a, s);
     const amt = document.createElement('b'); amt.className = r.type; amt.textContent = (r.type === 'in' ? '+' : '−') + eur(r.amount);
-    const ed = document.createElement('button'); ed.textContent = '✎'; ed.onclick = () => openDlg(null, r);
-    const del = document.createElement('button'); del.textContent = '🗑';
-    del.onclick = () => {
-      if (!confirm('„' + r.title + '“ nicht mehr wiederholen?\nKünftige Monate werden entfernt, vergangene bleiben erhalten.')) return;
-      const now = ymOf(new Date());
-      db.entries = db.entries.filter(e => !(e.rec === r.id && e.date.slice(0,7) > now));
-      db.entries.forEach(e => { if (e.rec === r.id) delete e.rec; });
-      db.rec = db.rec.filter(x => x.id !== r.id); save(); render();
-    };
-    li.append(ic, t, amt, ed, del); ul.append(li);
+    li.style.cursor = 'pointer'; li.onclick = () => openDlg(null, r);
+    li.append(ic, t, amt); ul.append(li);
   }
 }
 
@@ -506,10 +367,10 @@ function renderCats() {
       const s = document.createElement('small'); s.textContent = n + ' Einträge'; t.append(s);
       let ksel = null;
       if (type === 'out') {
-        ksel = h('select', { 'aria-label': 'Standard-Art für ' + c.name, style: 'width:auto;padding:6px;font-size:13px' }, [['', '– Art'], ['must', '🔒 Muss'], ['lever', '🎚️ Hebel'], ['habit', '🔁 Gewohnh.'], ['save', '🐷 Sparen']].map(([v, l]) => h('option', { value: v, selected: (c.kind || '') === v }, l)));
+        ksel = h('select', { 'aria-label': 'Standard-Art für ' + c.name, style: 'width:auto;padding:6px;font-size:13px' }, [['', 'Art wählen'], ['must', 'Muss'], ['lever', 'Hebel'], ['habit', 'Gewohnheit'], ['save', 'Sparen']].map(([v, l]) => h('option', { value: v, selected: (c.kind || '') === v }, l)));
         ksel.onchange = () => { if (ksel.value) c.kind = ksel.value; else delete c.kind; save(); };
       }
-      const del = document.createElement('button'); del.textContent = '🗑';
+      const del = document.createElement('button'); del.textContent = '×'; del.setAttribute('aria-label', 'Kategorie löschen');
       del.onclick = () => {
         if (db.cats[type].length < 2) return alert('Mindestens eine Kategorie muss bleiben.');
         if (!confirm('Kategorie „' + c.name + '“ löschen?' + (n ? '\nBestehende Einträge behalten den Namen.' : ''))) return;
@@ -552,6 +413,7 @@ function openDlg(e, r, presetType) {
   else if (r) f.date.value = ymOf(new Date()) + '-' + pad(Math.min(r.day, 28));
   else { const t = new Date(); f.date.value = ymOf(cur) === ymOf(t) ? t.toISOString().slice(0,10) : ymOf(cur) + '-01'; }
   setKindForm(src);
+  $('#delEntry').classList.toggle('hidden', !(e || r));
   $('#scanMsg').classList.add('hidden');
   const fresh = !e && !r && !recMode;
   $('.scanrow').classList.toggle('hidden', !!e || !!r);
@@ -560,6 +422,7 @@ function openDlg(e, r, presetType) {
 }
 $('#add').onclick = () => openDlg();
 $('#cancel').onclick = () => $('#dlg').close();
+$('#delEntry').onclick = () => { const e = editId ? db.entries.find(x => x.id === editId) : null, r = editRec; $('#dlg').close(); if (r) deleteRec(r); else if (e) deleteEntry(e); };
 $('#form').onsubmit = ev => {
   const f = ev.target;
   const data = { type: f.type.value, title: f.title.value.trim(), amount: Math.round(parseFloat(f.amount.value) * 100) / 100, cat: f.cat.value };
@@ -1289,8 +1152,8 @@ function renderBackupBanner() {
   const el = $('#backupBanner'); if (!el) return;
   const last = getMeta().lastBackup, days = last ? Math.floor((Date.now() - last) / 864e5) : null;
   const due = db.entries.length > 0 && (last == null || days >= 14);
-  el.classList.toggle('hidden', !due);
-  if (due) $('#backupText').textContent = last == null ? 'Du hast noch kein Backup gemacht. Sichere deine Daten, damit sie nicht verloren gehen.' : 'Dein letztes Backup ist ' + days + ' Tage alt.';
+  el.classList.toggle('hidden', !due); if (typeof updateNotices === 'function') updateNotices();
+  if (due) $('#backupText').textContent = last == null ? 'Noch kein Backup gemacht' : 'Letztes Backup vor ' + days + ' Tagen';
 }
 $('#backupNow').onclick = () => makeBackup().catch(e => { if (!/cancel/i.test(String(e && e.message || e))) alert('Backup fehlgeschlagen: ' + (e.message || e)); });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
