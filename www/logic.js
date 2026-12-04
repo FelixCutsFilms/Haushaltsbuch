@@ -25,6 +25,19 @@
     return w[0] && w[0].length >= 4 && !GENERIC.has(w[0]) ? w[0] : w.slice(0, 2).join(' ');
   };
 
+  /* Händlernamen für die Anzeige: Bank-Rauschen (VISA, Debitkartenumsatz, Uhrzeiten, Nummern …) entfernen */
+  const BANK_NOISE = /^(?:visa|mastercard|maestro|girocard|debitkartenumsatz|debitkarte|debitk\.?|kartenumsatz|kartenzahlung|kartenzahl\.?|zahlung|zahl\.?|null|vom|et|cie|sarl|s\.a\.r\.l\.?|s\.c\.a\.?|sca|ltd|inc|co|kg|nr\.?|ref\.?)$/i;
+  function cleanBankTitle(t) {
+    const raw = String(t || '').replace(/\s+/g, ' ').trim();
+    const kept = raw.replace(/\bT?\d{1,2}:\d{2}(?::\d{2})?\b/g, ' ').replace(/\b\d{4}-\d{2}(?:-\d{2})?\b/g, ' ').replace(/\b\d{1,2}\.\d{1,2}\.(?:\d{2,4})?/g, ' ')
+      .split(/\s+/).filter(w => w && !BANK_NOISE.test(w) && !/^[\d.,/-]+[a-z]?$/i.test(w) && !/^\p{L}\.\p{L}\.[\p{L}.]*$/iu.test(w)).join(' ').replace(/[\s,;:\-/]+$/, '').trim();
+    return kept || raw;
+  }
+  const prettyTitle = t => {
+    const c = cleanBankTitle(t);
+    return /\p{Ll}/u.test(c) ? c : c.toLowerCase().replace(/(^|[\s/.\-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+  };
+
   /* Neue Felder ergänzen (ältere Daten und Backups bleiben gültig) */
   function migrate(db) {
     db.rules = db.rules || {};
@@ -139,12 +152,13 @@
       const k = titleKey(e.title) || e.title.toLowerCase(); const x = g.get(k) || { key: k, title: e.title, total: 0, count: 0, last: '' };
       x.total += e.amount; x.count++; if (e.date > x.last) x.last = e.date; g.set(k, x);
     }
-    return [...g.values()].map(x => ({ ...x, total: round2(x.total), avg: round2(x.total / months), decision: db.habits[x.key] || null })).sort((a, b) => b.total - a.total);
+    return [...g.values()].map(x => ({ ...x, name: prettyTitle(x.title), total: round2(x.total), avg: round2(x.total / months), decision: db.habits[x.key] || null })).sort((a, b) => b.total - a.total);
   }
   const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
   function habitsDue(db, ym, today) {
     today = today || new Date().toISOString().slice(0, 10);
-    return habitGroups(db, ym).filter(h => h.avg >= 5 && (!h.decision || daysBetween(h.decision.date, today) >= 90)).slice(0, 3);
+    /* nur echte Gewohnheiten: mindestens 2 Käufe in 3 Monaten und spürbarer Betrag; „später“ wird nach 30 Tagen wieder gefragt */
+    return habitGroups(db, ym).filter(h => h.count >= 2 && h.avg >= 8 && (!h.decision || daysBetween(h.decision.date, today) >= (h.decision.answer === 'later' ? 30 : 90))).slice(0, 3);
   }
   function habitSavings(db, ym) {
     return round2(sum(habitGroups(db, ym).map(h => !h.decision ? 0 : h.decision.answer === 'cut' ? h.avg : h.decision.answer === 'reduce' ? h.avg - (h.decision.target != null ? h.decision.target : h.avg / 2) : 0)));
@@ -205,6 +219,6 @@
     return cand && !seen[cand === ym ? cand + 'p' : cand] ? cand : null;
   }
 
-  const api = { KINDS, DEFAULT_CAT_KIND, titleKey, migrate, kindOf, catKind, monthStats, compareMonths, insights, ranking, kindBreakdown, unclassified, setRule, habitGroups, habitsDue, habitSavings, distribute, allocated, scaleSplit, splitFromPct, pctOf, suggestSplit, lastSplitFor, budgetFor, reviewTarget, ymAdd, monthName, monthLabel, fmt, fmt2, round2 };
+  const api = { KINDS, DEFAULT_CAT_KIND, titleKey, cleanBankTitle, prettyTitle, migrate, kindOf, catKind, monthStats, compareMonths, insights, ranking, kindBreakdown, unclassified, setRule, habitGroups, habitsDue, habitSavings, distribute, allocated, scaleSplit, splitFromPct, pctOf, suggestSplit, lastSplitFor, budgetFor, reviewTarget, ymAdd, monthName, monthLabel, fmt, fmt2, round2 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BudgetLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);

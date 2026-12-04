@@ -54,6 +54,22 @@ t('Gewohnheiten-Frage', () => {
   assert.equal(L.habitsDue(db, '2026-11', '2026-12-15').length, 0, 'entschieden → erst nach 90 Tagen wieder fragen');
   assert.equal(L.habitsDue(db, '2026-11', '2027-03-15').length, 1);
   assert.equal(L.habitSavings(db, '2026-11'), 23.67);
+  db.habits['coffee'] = { answer: 'later', date: '2026-11-30', base: 23.67 };
+  assert.equal(L.habitsDue(db, '2026-11', '2026-12-15').length, 0, '„später“ → 30 Tage Ruhe');
+  assert.equal(L.habitsDue(db, '2026-11', '2026-12-31').length, 1, 'nach 30 Tagen wieder fragen');
+  assert.equal(L.habitSavings(db, '2026-11'), 0, '„später“ spart nichts');
+  delete db.habits['coffee'];
+});
+t('Gewohnheiten-Frage: Einzelkäufe und Kleckerbeträge werden nicht gefragt', () => {
+  const d2 = L.migrate({ entries: [{ id: 'a', type: 'out', title: 'Best.Maza/Leipzig VISA Debitkartenumsatz', amount: 5.73, cat: 'Freizeit', date: '2026-11-03' }, { id: 'b', type: 'out', title: 'Kiosk Hbf', amount: 2, cat: 'Freizeit', date: '2026-11-04' }, { id: 'c', type: 'out', title: 'Kiosk Hbf', amount: 2, cat: 'Freizeit', date: '2026-10-04' }], cats: { out: [{ name: 'Freizeit', kind: 'habit' }] } });
+  assert.equal(L.habitsDue(d2, '2026-11', '2026-11-30').length, 0);
+});
+t('Händlernamen bereinigen', () => {
+  assert.equal(L.prettyTitle('Best.Maza/Leipzig VISA Debitkartenumsatz'), 'Best.Maza/Leipzig');
+  assert.equal(L.prettyTitle('PayPal Europe S.a.r.l. et Cie S.C.A 200E'), 'PayPal Europe');
+  assert.equal(L.prettyTitle('REWE SAGT DANKE 2099-12 T00:09'), 'Rewe Sagt Danke');
+  assert.equal(L.prettyTitle('Coffee Fellows Berlin'), 'Coffee Fellows Berlin');
+  assert.equal(L.prettyTitle('VISA'), 'Visa', 'nie leer');
 });
 t('Aufteilen: Cent-genau', () => {
   const d = L.distribute(2500, [{ cat: 'a', weight: 1 }, { cat: 'b', weight: 1 }, { cat: 'c', weight: 1 }]); assert.equal(d.reduce((s, x) => Math.round((s + x.amount) * 100) / 100, 0), 2500);
