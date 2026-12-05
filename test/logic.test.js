@@ -71,6 +71,32 @@ t('Händlernamen bereinigen', () => {
   assert.equal(L.prettyTitle('Coffee Fellows Berlin'), 'Coffee Fellows Berlin');
   assert.equal(L.prettyTitle('VISA'), 'Visa', 'nie leer');
 });
+t('Monatsabschluss: Händler durchgehen, Art bestätigen', () => {
+  const d = L.migrate({ cats: { out: [{ name: 'Lebensmittel', kind: 'must' }, { name: 'Freizeit', kind: 'lever' }] }, entries: [
+    { id: '1', type: 'out', title: 'REWE Markt', amount: 60, cat: 'Lebensmittel', date: '2026-11-03' }, { id: '2', type: 'out', title: 'REWE Markt', amount: 40, cat: 'Lebensmittel', date: '2026-11-10' },
+    { id: '3', type: 'out', title: 'Kino', amount: 20, cat: 'Freizeit', date: '2026-11-05' }, { id: '4', type: 'out', title: 'Sparplan', amount: 50, cat: 'Sparen', date: '2026-11-05', kind: 'save' }] });
+  const m = L.monthPayees(d, '2026-11'); assert.equal(m.length, 2, 'Sparen zählt nicht'); assert.equal(m[0].name, 'Rewe Markt'.replace('Rewe', 'REWE')); assert.equal(m[0].total, 100); assert.equal(m[0].kind, 'must'); assert.equal(m[0].confirmed, false);
+  L.setRule(d, 'rewe', 'must'); assert.equal(L.monthPayees(d, '2026-11')[0].confirmed, true);
+  L.setRule(d, 'kino', 'habit'); assert.equal(L.monthPayees(d, '2026-11').find(p => p.key === 'kino').kind, 'habit');
+});
+t('Vergleich nach Art: weniger / mehr im Folgemonat', () => {
+  const d = L.migrate({ cats: { out: [{ name: 'Freizeit', kind: 'lever' }] }, rules: { lieferando: 'habit', netflix: 'lever' }, entries: [
+    { id: '1', type: 'out', title: 'Lieferando', amount: 60, cat: 'Freizeit', date: '2026-11-03' }, { id: '2', type: 'out', title: 'Lieferando', amount: 30, cat: 'Freizeit', date: '2026-12-03' },
+    { id: '3', type: 'out', title: 'Netflix', amount: 10, cat: 'Freizeit', date: '2026-11-05' }, { id: '4', type: 'out', title: 'Netflix', amount: 14, cat: 'Freizeit', date: '2026-12-05' }] });
+  const C = L.kindChanges(d, '2026-12'); assert.equal(C.hasPrev, true);
+  const habit = C.kinds.find(k => k.kind === 'habit'), lever = C.kinds.find(k => k.kind === 'lever');
+  assert.equal(habit.delta, -30); assert.equal(habit.down[0].name, 'Lieferando'); assert.equal(habit.down[0].delta, -30);
+  assert.equal(lever.delta, 4); assert.equal(lever.up[0].name, 'Netflix');
+});
+t('Monatsende-Pop-up: je einmal pro Phase', () => {
+  const seen = {};
+  assert.equal(L.popupTarget(new Date(2026, 11, 15), seen), null, 'Monatsmitte: nichts');
+  const a = L.popupTarget(new Date(2026, 11, 30), seen); assert.equal(a.ym, '2026-12'); assert.equal(a.final, false);
+  seen[a.key] = 1; assert.equal(L.popupTarget(new Date(2026, 11, 31), seen), null, 'schon gezeigt');
+  const b = L.popupTarget(new Date(2027, 0, 2), seen); assert.equal(b.ym, '2026-12'); assert.equal(b.final, true, 'Abschluss im neuen Monat');
+  seen[b.key] = 1; assert.equal(L.popupTarget(new Date(2027, 0, 5), seen), null);
+  assert.equal(L.popupTarget(new Date(2027, 0, 9), {}), null, 'nach 7 Tagen nicht mehr');
+});
 t('Aufteilen: Cent-genau', () => {
   const d = L.distribute(2500, [{ cat: 'a', weight: 1 }, { cat: 'b', weight: 1 }, { cat: 'c', weight: 1 }]); assert.equal(d.reduce((s, x) => Math.round((s + x.amount) * 100) / 100, 0), 2500);
   const d2 = L.distribute(100, [{ cat: 'a', weight: 33.3 }, { cat: 'b', weight: 33.3 }, { cat: 'c', weight: 33.4 }]); assert.equal(Math.round(d2.reduce((s, x) => s + x.amount, 0) * 100), 10000);

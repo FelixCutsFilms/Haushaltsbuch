@@ -232,3 +232,29 @@ li .ghost{padding:7px 14px;font-size:13px}
 .notices .nrow .link{padding:6px 0}
 .hero>.eyebrow+.trio,.hero>small+.trio{border-top:0;padding-top:0;margin-top:2px}
 .hero .stack{margin-top:16px}
+
+/* Monatsabschluss: Posten einordnen */
+.cprog{position:relative;height:22px;border-radius:999px;background:var(--field);overflow:hidden;margin-bottom:6px}
+.cprog i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--in) 28%,transparent);border-radius:999px;transition:width .25s}
+.cprog span{position:relative;display:block;text-align:center;font-size:12px;line-height:22px;color:var(--mute);font-weight:600}
+.clist{list-style:none;margin:0;padding:0}
+.cl{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.cl:first-child{border-top:0}
+.clt{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline}
+.cln{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.clt b{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.clt small{grid-column:1/-1;color:var(--mute);font-size:12.5px}
+.kpick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kpick button{border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:8px 4px;font-size:13px;font-weight:600}
+.kpick button.sug{border:1px dashed var(--kc);color:var(--kc)}
+.kpick button.on{background:var(--kc);border-color:var(--kc);color:#fff}
+/* Veränderungen nach Art */
+.chg{padding:10px 0;border-top:1px solid var(--line)}.chg:first-of-type{border-top:0;padding-top:0}
+.chh{display:flex;align-items:center;gap:8px}.chh .pill{margin-left:auto}
+.chg ul{list-style:none;margin:8px 0 0;padding:0 0 0 18px;display:grid;gap:4px;font-size:14px}
+.chg li{display:flex;justify-content:space-between;gap:12px}.chg li b{font-variant-numeric:tabular-nums;font-weight:600}
+.chg li b.out{color:var(--out)}.chg li b.in{color:var(--in)}
+/* Monatsende-Pop-up */
+.endfacts{display:grid;gap:10px;background:var(--field);border-radius:16px;padding:14px 16px}
+.endfacts div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.endfacts small{color:var(--mute);font-size:13px}.endfacts b{font-variant-numeric:tabular-nums}
