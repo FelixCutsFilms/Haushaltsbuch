@@ -75,7 +75,7 @@ function skipKind() {
 /* Art-Auswahl im Eintragsdialog */
 function updateKindRow() {
   const f = $('#form'), isOut = f.type.value === 'out';
-  $('#kindRow').classList.toggle('hidden', !isOut);
+  $('#kindRow').classList.add('hidden'); /* Einordnen passiert im Monatsabschluss */
   if (!isOut) return;
   const auto = L.kindOf(db, { type: 'out', title: f.title.value, cat: f.cat.value });
   $('#kindAuto').textContent = auto ? 'Automatisch: ' + L.KINDS[auto].label : 'Automatisch: noch nicht eingeordnet';
@@ -167,14 +167,59 @@ function splitSave() {
 function renderBanners() {
   const box = $('#banners'); if (!box) return; box.innerHTML = '';
   const tgt = L.reviewTarget(new Date(), db.seen);
-  if (tgt && L.monthStats(db, tgt).has) box.append(banner('', 'Rückblick für ' + L.monthLabel(tgt), isOver(tgt) ? 'Vergleich, Ranking, Gewohnheiten' : 'Der Monat ist fast um: Zwischenstand', 'Ansehen', () => openReview(tgt)));
-  const un = L.unclassified(db, ymOf(cur), 6);
-  if (un.length) box.append(banner('', un.length + ' Händler einordnen', 'Muss, Hebel oder Gewohnheit', 'Einordnen', openKindFlow));
+  if (tgt && L.monthStats(db, tgt).has) box.append(banner('', 'Rückblick für ' + L.monthLabel(tgt), isOver(tgt) ? 'Posten einordnen, Vergleich, Ranking' : 'Der Monat ist fast um: Zwischenstand', 'Ansehen', () => openReview(tgt)));
   updateNotices();
 }
 function openReview(ym) {
   cur = new Date(+ym.slice(0, 4), +ym.slice(5) - 1, 1); view = 'review';
   db.seen[isOver(ym) ? ym : ym + 'p'] = 1; save(); render(); window.scrollTo(0, 0);
+}
+
+/* ------------------------------------------------------------------ Monatsabschluss: Posten einordnen */
+const KIND_SHORT = { must: 'Muss', lever: 'Hebel', habit: 'Gewohnheit' };
+function closingCard(ym) {
+  const list = L.monthPayees(db, ym), done = list.filter(p => p.confirmed).length;
+  if (!list.length) return null;
+  const set = (p, kind) => { L.setRule(db, p.key, p.confirmed && p.kind === kind ? null : kind); save(); render(); };
+  const row = p => h('li', { class: 'cl' },
+    h('div', { class: 'clt' }, h('div', { class: 'cln' }, p.name), h('b', {}, eur(p.total)), h('small', {}, (p.count > 1 ? p.count + '× · ' : '') + p.cat)),
+    h('div', { class: 'kpick', role: 'group', 'aria-label': 'Art von ' + p.name }, ['must', 'lever', 'habit'].map(k => {
+      const on = p.kind === k, K = L.KINDS[k];
+      return h('button', { type: 'button', class: (on ? (p.confirmed ? 'on' : 'sug') : ''), style: on ? `--kc:${K.color}` : '', 'aria-pressed': on && p.confirmed ? 'true' : 'false', onclick: () => set(p, k) }, KIND_SHORT[k]);
+    })));
+  const open = list.filter(p => !p.confirmed), first = list.slice(0, UI.closingAll ? 80 : 8);
+  return h('div', { class: 'card', id: 'closing' }, h('h2', {}, 'Monatsabschluss: Posten einordnen'),
+    h('p', { class: 'hint', style: 'margin:0 0 10px' }, 'Geh die Posten durch und lege fest, was ein Muss, ein Hebel oder eine Gewohnheit ist. Im nächsten Monat zeige ich dir, was dadurch weniger oder mehr geworden ist.'),
+    h('div', { class: 'cprog' }, h('i', { style: `width:${done / list.length * 100}%` }), h('span', {}, done + ' von ' + list.length + ' eingeordnet')),
+    h('ul', { class: 'clist' }, first.map(row)),
+    list.length > first.length || UI.closingAll ? h('button', { class: 'ghost', onclick: () => { UI.closingAll = !UI.closingAll; render(); } }, UI.closingAll ? 'Weniger anzeigen' : 'Alle ' + list.length + ' Posten anzeigen') : null,
+    !open.length ? h('p', { class: 'tip' }, 'Alles eingeordnet. Nächsten Monat siehst du hier, was sich verändert hat.') : null);
+}
+function changesCard(ym, cmp) {
+  const C = L.kindChanges(db, ym), pm = L.monthName(C.prevYm), meta = k => k === 'none' ? { label: 'Nicht eingeordnet', color: '#8a8f98' } : L.KINDS[k];
+  const secs = C.kinds.filter(k => k.cur > 0 || k.prev > 0);
+  if (!secs.length) return null;
+  const item = (r, sign) => h('li', {}, h('span', {}, r.name), h('b', { class: sign > 0 ? 'out' : 'in' }, (sign > 0 ? '+' : '−') + L.fmt(Math.abs(r.delta))));
+  return h('div', { class: 'card' }, h('h2', {}, 'Was ist mehr oder weniger geworden?'),
+    secs.map(k => h('div', { class: 'chg' },
+      h('div', { class: 'chh' }, h('span', { class: 'kdot', style: `background:${meta(k.kind).color}` }), h('b', {}, meta(k.kind).label), pill(k.delta, 'zum ' + pm)),
+      k.up.length || k.down.length ? h('ul', {}, k.up.map(r => item(r, 1)), k.down.map(r => item(r, -1))) : null)));
+}
+
+/* ------------------------------------------------------------------ Monatsende-Pop-up */
+let END = null;
+function maybeMonthEndPopup() {
+  const dlg = $('#endDlg'); if (!dlg || dlg.open || document.querySelector('dialog[open]')) return;
+  const t = L.popupTarget(new Date(), db.seen); if (!t || !L.monthStats(db, t.ym).has) return;
+  const cmp = L.compareMonths(db, t.ym), c = cmp.cur, mn = L.monthName(t.ym), top = Object.entries(c.byCat).sort((a, b) => b[1] - a[1])[0];
+  END = t; db.seen[t.key] = 1; save();
+  $('#endTitle').textContent = t.final ? 'Dein ' + mn + ' ist abgeschlossen' : 'Dein ' + mn + ' ist fast vorbei';
+  $('#endText').textContent = 'Sieh dir deine Ausgaben für ' + mn + ' an und gehe die Posten durch: Was war ein Muss, was ein Hebel, was eine Gewohnheit?';
+  const box = $('#endFacts'); box.innerHTML = '';
+  box.append(h('div', {}, h('small', {}, 'Ausgaben'), h('b', {}, eur(c.spend))));
+  if (cmp.hasPrev) box.append(h('div', {}, h('small', {}, 'zum ' + L.monthName(cmp.prevYm)), pill(c.spend - cmp.prev.spend)));
+  if (top) box.append(h('div', {}, h('small', {}, 'Meiste Ausgaben'), h('b', {}, top[0] + ' · ' + eur(top[1]))));
+  dlg.showModal();
 }
 
 /* ------------------------------------------------------------------ Budget */
@@ -217,6 +262,8 @@ function renderReview() {
   const ins = L.insights(db, ym);
   body.append(card('Das fällt auf', ins.length ? h('ul', { class: 'ins' }, ins.map(i => h('li', { class: i.tone }, h('span', { class: 'idot' }), h('span', {}, i.text)))) : h('p', { class: 'hint' }, cmp.hasPrev ? 'Keine großen Veränderungen zum ' + L.monthName(cmp.prevYm) + '.' : 'Für den Vergleich fehlt der Vormonat. Ab dem nächsten Monat siehst du hier, was sich verändert hat.')));
 
+  body.append(closingCard(ym));
+
   // Kategorien im Vergleich
   const rows = cmp.rows.filter(r => r.cur > 0 || r.prev > 0 || r.avg > 0), pctText = p => p == null ? '' : ' (' + (p > 0 ? '+' : '−') + Math.round(Math.abs(p) * 100) + ' %)';
   const mk = r => {
@@ -249,7 +296,8 @@ function renderReview() {
       h('ul', { class: 'kl' }, parts.filter(p => p.amount > 0 || p.kind !== 'none').map(p => h('li', {}, h('span', { class: 'kdot', style: `background:${meta(p.kind).color}` }), h('span', { class: 'kn' }, meta(p.kind).label), h('b', {}, eur(p.amount)), h('small', {}, Math.round(p.share * 100) + ' %'),
         cmp.hasPrev && p.kind !== 'none' ? pill(p.amount - prevK.parts.find(x => x.kind === p.kind).amount) : null))),
       K.potential > 0 ? h('p', { class: 'tip' }, 'Hebel und Gewohnheiten zusammen: ', h('b', {}, eur(K.potential)), ' im Monat. Hier kannst du am leichtesten sparen.') : null,
-      parts.find(p => p.kind === 'none').amount > 0 ? h('button', { class: 'ghost', onclick: openKindFlow }, 'Nicht eingeordnete jetzt einordnen') : null));
+      null));
+    if (cmp.hasPrev) body.append(changesCard(ym, cmp));
   }
 
   // Gewohnheiten-Check
@@ -261,7 +309,7 @@ function renderReview() {
     const due = L.habitsDue(db, ym), groups = L.habitGroups(db, ym), decided = groups.filter(g => g.decision && g.decision.answer !== 'later' && !due.includes(g));
     const kids = [];
     if (due.length) due.forEach(g => kids.push(habitQuestion(g, goal)));
-    else if (!groups.length) kids.push(h('p', { class: 'hint' }, 'Noch keine Gewohnheiten. Markiere Posten wie Kaffee unterwegs oder Lieferdienst als „🔁 Gewohnheit“, dann frage ich dich hier, ob sie noch zu deinem Ziel passen.'));
+    else if (!groups.length) kids.push(h('p', { class: 'hint' }, 'Noch keine Gewohnheiten. Ordne oben im Monatsabschluss Posten wie Kaffee unterwegs oder Lieferdienst als „Gewohnheit“ ein, dann frage ich dich hier, ob sie noch zu deinem Ziel passen.'));
     else kids.push(h('p', { class: 'hint' }, 'Aktuell gibt es nichts zu prüfen. Ich frage nur nach Gewohnheiten, die du regelmäßig und mit spürbarem Betrag hast, und melde mich in 3 Monaten wieder.'));
     decided.slice(0, 4).forEach(g => kids.push(habitProgress(g)));
     const saving = L.habitSavings(db, ym);
@@ -318,6 +366,11 @@ function initFeatures() {
   $$('[data-go]').forEach(b => b.onclick = () => { view = b.dataset.go; render(); window.scrollTo(0, 0); });
   $('#goalSaveBtn').onclick = () => { db.goal.text = $('#goalText').value.trim(); db.goal.save = parseFloat($('#goalSave').value) || 0; save(); const b = $('#goalSaveBtn'); b.textContent = 'Gespeichert ✓'; setTimeout(() => b.textContent = 'Speichern', 1400); };
   $('#quickKind').onclick = openKindFlow; $('#kindLink').onclick = openKindFlow;
+  // Monatsende-Pop-up
+  $('#endGo').onclick = () => { $('#endDlg').close(); const t = END; END = null; if (t) { openReview(t.ym); setTimeout(() => { const c = $('#closing'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); } };
+  $('#endLater').onclick = () => { $('#endDlg').close(); END = null; };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(maybeMonthEndPopup, 300); });
+  setTimeout(maybeMonthEndPopup, 600);
   // Einordnen-Fenster
   $$('#kindDlg [data-k]').forEach(b => b.onclick = () => pickKind(b.dataset.k));
   $('#kindSkip').onclick = skipKind; $('#kindClose').onclick = () => { $('#kindDlg').close(); KF = null; render(); };

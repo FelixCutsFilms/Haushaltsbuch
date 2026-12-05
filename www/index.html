@@ -155,6 +155,14 @@
   <div class="row" style="margin-top:10px"><button type="button" class="no" id="kindSkip">Überspringen</button><button type="button" class="no" id="kindClose">Fertig</button></div>
 </dialog>
 
+<dialog id="endDlg" class="sheet">
+  <small class="lab">Monatsabschluss</small>
+  <h2 id="endTitle" style="font-size:22px;margin:0 0 6px"></h2>
+  <p class="hint" id="endText" style="margin:0 0 12px"></p>
+  <div class="endfacts" id="endFacts"></div>
+  <div class="row" style="margin-top:14px"><button type="button" class="no" id="endLater">Später</button><button type="button" class="ok" id="endGo" autofocus>Ausgaben ansehen</button></div>
+</dialog>
+
 <dialog id="impDlg">
   <h2 style="font-size:17px;margin:0 0 4px">Gefundene Buchungen</h2>
   <p class="hint" id="impHint"></p>
@@ -183,7 +191,7 @@
     <input name="amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="Betrag in €" required>
     <input name="date" type="date" required>
     <select name="cat"></select>
-    <div id="kindRow"><small class="lab">Art der Ausgabe</small>
+    <div id="kindRow" class="hidden"><small class="lab">Art der Ausgabe</small>
       <div class="kseg"><label><input type="radio" name="kind" value="" checked><span>Auto</span></label><label><input type="radio" name="kind" value="must"><span>Muss</span></label><label><input type="radio" name="kind" value="lever"><span>Hebel</span></label><label><input type="radio" name="kind" value="habit"><span>Gewohn.</span></label></div>
       <p class="hint" id="kindAuto" style="margin:6px 0 0"></p>
       <label class="chk hidden" id="kindRememberRow2" style="margin-top:6px"><input type="checkbox" name="kindRemember" checked> <span id="kindRememberText"></span></label></div>
@@ -335,7 +343,7 @@ function entryRow(e, withDate) {
   const amt = document.createElement('b'); amt.className = e.type;
   amt.textContent = (e.type === 'in' ? '+' : '−') + eur(e.amount);
   li.onclick = () => openDlg(e);
-  li.append(ic, t, ...(e.type === 'out' ? [kindChip(e)] : []), amt); return li;
+  li.append(ic, t, amt); return li;
 }
 
 function renderRec() {

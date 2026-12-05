@@ -219,6 +219,43 @@
     return cand && !seen[cand === ym ? cand + 'p' : cand] ? cand : null;
   }
 
-  const api = { KINDS, DEFAULT_CAT_KIND, titleKey, cleanBankTitle, prettyTitle, migrate, kindOf, catKind, monthStats, compareMonths, insights, ranking, kindBreakdown, unclassified, setRule, habitGroups, habitsDue, habitSavings, distribute, allocated, scaleSplit, splitFromPct, pctOf, suggestSplit, lastSplitFor, budgetFor, reviewTarget, ymAdd, monthName, monthLabel, fmt, fmt2, round2 };
+  /* Monatsabschluss: Händler eines Monats zum Durchgehen (ohne Sparen), größte zuerst.
+     confirmed = der Nutzer hat die Art selbst festgelegt (Regel oder Einzelwert); sonst ist es nur der Vorschlag aus der Kategorie */
+  function monthPayees(db, ym) {
+    const g = new Map();
+    for (const e of inMonth(db, ym)) {
+      if (e.type !== 'out' || isSaving(db, e)) continue;
+      const k = titleKey(e.title) || e.title.toLowerCase(); const x = g.get(k) || { key: k, title: e.title, total: 0, count: 0, cats: {}, kinds: {}, own: 0 };
+      x.total += e.amount; x.count++; x.cats[e.cat] = (x.cats[e.cat] || 0) + 1;
+      const kd = kindOf(db, e) || 'none'; x.kinds[kd] = (x.kinds[kd] || 0) + e.amount; if (e.kind) x.own++; g.set(k, x);
+    }
+    const top = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0][0];
+    return [...g.values()].map(x => { const kd = top(x.kinds); return { key: x.key, title: x.title, name: prettyTitle(x.title), total: round2(x.total), count: x.count, cat: top(x.cats), kind: kd === 'none' ? null : kd, confirmed: !!(db.rules || {})[x.key] || x.own === x.count }; }).sort((a, b) => b.total - a.total);
+  }
+
+  /* Vergleich mit dem Vormonat je Art (Muss / Hebel / Gewohnheit): was ist weniger, was mehr geworden? */
+  function kindChanges(db, ym) {
+    const prevYm = ymAdd(ym, -1), cur = monthPayees(db, ym), prev = monthPayees(db, prevYm);
+    const names = new Map(); [...prev, ...cur].forEach(p => names.set(p.key, p));
+    const rows = [...names.keys()].map(key => {
+      const c = cur.find(p => p.key === key), p = prev.find(x => x.key === key), ref = c || p;
+      return { key, name: ref.name, kind: ref.kind || 'none', cur: c ? c.total : 0, prev: p ? p.total : 0, delta: round2((c ? c.total : 0) - (p ? p.total : 0)) };
+    });
+    const kinds = ['must', 'lever', 'habit', 'none'].map(kind => {
+      const r = rows.filter(x => x.kind === kind), c = round2(sum(r.map(x => x.cur))), p = round2(sum(r.map(x => x.prev)));
+      return { kind, cur: c, prev: p, delta: round2(c - p), up: r.filter(x => x.delta >= 2).sort((a, b) => b.delta - a.delta).slice(0, 3), down: r.filter(x => x.delta <= -2).sort((a, b) => a.delta - b.delta).slice(0, 3) };
+    });
+    return { ym, prevYm, hasPrev: monthStats(db, prevYm).has, kinds };
+  }
+
+  /* Pop-up zum Monatsende: letzte 3 Tage (Zwischenstand) und erste 7 Tage des Folgemonats (Abschluss), je einmal */
+  function popupTarget(today, seen) {
+    today = today || new Date(); seen = seen || {};
+    const ym = today.getFullYear() + '-' + pad(today.getMonth() + 1), dim = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+    const final = today.getDate() <= 7, cand = final ? ymAdd(ym, -1) : today.getDate() >= dim - 2 ? ym : null;
+    return cand && !seen[cand + (final ? '' : 'p') + '!'] ? { ym: cand, final, key: cand + (final ? '' : 'p') + '!' } : null;
+  }
+
+  const api = { KINDS, DEFAULT_CAT_KIND, titleKey, cleanBankTitle, prettyTitle, migrate, kindOf, catKind, monthStats, compareMonths, insights, ranking, kindBreakdown, unclassified, monthPayees, kindChanges, popupTarget, setRule, habitGroups, habitsDue, habitSavings, distribute, allocated, scaleSplit, splitFromPct, pctOf, suggestSplit, lastSplitFor, budgetFor, reviewTarget, ymAdd, monthName, monthLabel, fmt, fmt2, round2 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BudgetLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);
